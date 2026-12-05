@@ -1,0 +1,2 @@
+# Replace pub-XXXXXXXXXXXXXXXX with your AdMob publisher ID and uncomment the line below before publishing it to your developer website root.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

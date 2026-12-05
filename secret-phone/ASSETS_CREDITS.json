@@ -1,0 +1,39 @@
+{
+  "artwork": {
+    "source": "Original project artwork",
+    "license": "MIT",
+    "assets": [
+      "rain wallpaper",
+      "interface icons",
+      "cafe poster",
+      "cafe receipt",
+      "alley CCTV",
+      "torn note",
+      "locked folder contact sheet",
+      "phone icon"
+    ]
+  },
+  "sound": {
+    "source": "Original Web Audio synthesis",
+    "license": "MIT"
+  },
+  "typography": {
+    "source": "Local system fonts"
+  },
+  "runtime": {
+    "preact": {
+      "version": "10.26.9",
+      "license": "MIT",
+      "notice": "PREACT_LICENSE.txt"
+    }
+  },
+  "externalAssetRequests": 0,
+  "scenario": {
+    "source": "100% original story, characters, dialogue and clues"
+  },
+  "buildTools": {
+    "typescript": "Apache-2.0",
+    "vite": "MIT",
+    "vitest": "MIT"
+  }
+}

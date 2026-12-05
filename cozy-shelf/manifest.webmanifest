@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "코지 쉘프 · 방 정리 달인",
+  "short_name": "코지 쉘프",
+  "description": "같은 소품 세 개를 모아 서울 자취방을 정리하는 퍼즐 게임.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2e5d3",
+  "theme_color": "#f2e5d3",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

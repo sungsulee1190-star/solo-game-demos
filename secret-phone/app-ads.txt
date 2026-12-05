@@ -1,0 +1,2 @@
+# AdMob 출시 시 아래 템플릿 한 줄을 AdMob에서 제공하는 실제 판매자 레코드로 교체하세요.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

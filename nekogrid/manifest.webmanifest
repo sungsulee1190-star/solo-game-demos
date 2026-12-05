@@ -1,0 +1,20 @@
+{
+  "name": "네코그리드 · 고양이 논리 퍼즐",
+  "short_name": "네코그리드",
+  "description": "고양이의 자리를 찾는 논리 퍼즐",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f1e5",
+  "theme_color": "#f7f1e5",
+  "icons": [
+    {
+      "src": "./cat-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

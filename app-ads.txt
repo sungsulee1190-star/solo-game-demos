@@ -1,0 +1,2 @@
+# AdMob app-ads.txt template — replace with your live publisher ID before AdMob activation
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

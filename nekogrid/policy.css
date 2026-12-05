@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f1e5; color: #282d23; font: 1rem/1.65 system-ui, sans-serif; }
+main { max-width: 44rem; margin-inline: auto; padding: 1.5rem 1rem 3rem; }
+section { margin: 1.5rem 0; border-top: 1px solid #cbbda2; }
+a { color: #275b42; text-underline-offset: .2em; }

@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "name": "고양이 도감 SVG 20종과 앱 아이콘",
+      "source": "100% 자체 제작",
+      "files": [
+        "src/game/cats.tsx",
+        "public/cat-icon.svg"
+      ],
+      "license": "MIT",
+      "notice": "LICENSE"
+    },
+    {
+      "name": "퍼즐과 논리 솔버",
+      "source": "자체 제작",
+      "files": [
+        "src/game/puzzles.ts",
+        "src/game/solver.ts"
+      ],
+      "license": "MIT",
+      "notice": "LICENSE"
+    },
+    {
+      "name": "Web Audio 합성 효과음",
+      "source": "자체 제작. 외부 음원 샘플 없이 실행 중 합성",
+      "files": [
+        "src/game/audio.ts"
+      ],
+      "license": "MIT",
+      "notice": "LICENSE"
+    },
+    {
+      "name": "Preact",
+      "source": "https://github.com/preactjs/preact",
+      "license": "MIT",
+      "notice": "LICENSE-preact.txt"
+    },
+    {
+      "name": "Vite",
+      "role": "빌드 도구 및 생성된 모듈 프리로드 폴리필",
+      "source": "https://github.com/vitejs/vite",
+      "license": "MIT",
+      "notice": "LICENSE-vite.txt"
+    },
+    {
+      "name": "TypeScript",
+      "role": "개발 도구",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Vitest",
+      "role": "테스트 도구",
+      "license": "MIT"
+    }
+  ],
+  "fonts": "기기 기본 글꼴 및 시스템 이모지",
+  "externalRequests": 0
+}

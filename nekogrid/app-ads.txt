@@ -1,0 +1,2 @@
+# AdMob 활성화 시 아래 줄의 퍼블리셔 ID를 교체하세요.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
