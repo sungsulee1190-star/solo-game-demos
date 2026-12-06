@@ -84,7 +84,7 @@
     "genreDetail": "방치형 타워 디펜스",
     "playStyle": "무한·방치",
     "stage": "prototype",
-    "version": "v0.3",
+    "version": "v0.4",
     "estPlayTime": "3~10분",
     "summary": "사방에서 몰려오는 기하학 드론을 자동 요격하고, 코인으로 코어를 영구 진화시키는 네온 디펜스입니다.",
     "howto": [
