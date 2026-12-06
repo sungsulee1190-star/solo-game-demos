@@ -1,4 +1,5 @@
 import { ratingText, selectGames, stages } from './catalog.mjs';
+import { ratingDelta, reviewStatusOf, statusBadge, versionRatings } from './review-tracking.mjs';
 
 const $ = id => document.getElementById(id);
 const filters = $('filters');
@@ -18,10 +19,12 @@ const apikey = 'sb_publishable_E_F-8_S329mrqPsrFwekiw_Y1K4tENL';
 
 let games = [];
 let summaries = {};
+let ratingsBySlug = {};
 let reviews = [];
 let reviewStatus = 'loading';
 let readSequence = 0;
 let selected;
+let feedbackFilter = '';
 let opener;
 let rating = 0;
 let sending = false;
@@ -63,6 +66,34 @@ function summaryText(slug) {
   return reviewStatus === 'loading' ? '별점 불러오는 중…' : '별점을 불러오지 못했습니다.';
 }
 
+function versionLabel(entry, withCount = false) {
+  const rating = `${entry.version} ★${Number(entry.avg_rating).toFixed(1)}`;
+  return withCount ? `${rating} (${entry.review_count}건)` : rating;
+}
+
+function trendChip(current, previous, withCount = false) {
+  const node = chip('', 'rating-trend t-muted');
+  const label = element('span', versionLabel(current, withCount));
+  if (previous) {
+    const [delta, color] = ratingDelta(previous.avg_rating, current.avg_rating);
+    if (!withCount) node.append(element('span', versionLabel(previous)), ' ');
+    node.append(element('span', '→'), ' ', label, ' ', element('span', `(${delta})`, color));
+  } else {
+    node.append(label);
+  }
+  return node;
+}
+
+function renderCardTracking(node, slug) {
+  const [previous, current] = (ratingsBySlug[slug] || []).slice(-2);
+  const { in_progress_count, fixed_count } = summaries[slug] || {};
+  const badges = [];
+  if (previous) badges.push(trendChip(current || previous, current && previous));
+  if (in_progress_count > 0) badges.push(chip(`🔧 수정중 ${in_progress_count}`, 'in-progress'));
+  if (fixed_count > 0) badges.push(chip(`✅ 반영완료 ${fixed_count}`, 'resolved'));
+  node.replaceChildren(...badges);
+}
+
 function createCard(game) {
   const card = $('card-template').content.firstElementChild.cloneNode(true);
   card.dataset.slug = game.slug;
@@ -101,6 +132,7 @@ function renderCards() {
     const bar = card.querySelector('.rating-bar p');
     const text = summaryText(game.slug);
     if (bar.textContent !== text) bar.textContent = text;
+    renderCardTracking(card.querySelector('.rating-tracking'), game.slug);
     return card;
   });
   const visible = new Set(nodes);
@@ -154,6 +186,8 @@ async function refreshReviews() {
     const result = await rpc('get_public_demo_reviews', { p_limit: 200 });
     if (sequence !== readSequence) return;
     summaries = result.summary_by_slug || {};
+    ratingsBySlug = Object.fromEntries(Object.entries(result.version_ratings_by_slug || {})
+      .map(([slug, entries]) => [slug, versionRatings(entries)]));
     reviews = result.reviews || [];
     reviewStatus = 'ready';
   } catch {
@@ -164,7 +198,7 @@ async function refreshReviews() {
   renderFeedback();
 }
 
-function feedbackItem(review) {
+function feedbackItem(review, history) {
   const item = element('li', undefined, 'feedback');
   const header = element('p');
   header.append(element('strong', review.reviewer_name), ' ', chip(roles[review.reviewer_role] || review.reviewer_role));
@@ -173,30 +207,47 @@ function feedbackItem(review) {
   item.append(header, element('p', meta, 'feedback-meta'));
   const chips = element('div', undefined, 'gtags');
   chips.append(...(review.tags || []).map(tag => chip(tag)));
-  if (review.resolved) chips.append(chip('✅ 수정 반영됨', 'resolved'));
-  if (chips.childElementCount) item.append(chips);
+  chips.append(chip(...statusBadge(review)));
+  item.append(chips);
   if (review.comment) item.append(element('p', review.comment));
-  if (review.resolved && review.resolved_note) item.append(element('p', review.resolved_note));
+  if (review.action_plan?.trim()) {
+    item.append(element('p', `🛠️ 수정 방향: ${review.action_plan}`, 'feedback-detail in-progress'));
+  }
+  if (review.resolved_note?.trim()) {
+    item.append(element('p', `📋 반영 내용: ${review.resolved_note}`, 'feedback-detail resolved'));
+  }
+  const fixedVersion = review.fixed_in_version?.trim();
+  if (reviewStatusOf(review) === 'fixed' && fixedVersion) {
+    const reevaluation = history.find(entry => entry.version === fixedVersion);
+    const text = reevaluation ? versionLabel(reevaluation, true) : `${fixedVersion} 별점 대기 중`;
+    item.append(element('p', `재평가 · ${text}`, 'feedback-detail t-muted'));
+  }
   return item;
 }
 
 function renderFeedback() {
   if (!dialog.open || !selected) return;
   $('review-summary').textContent = summaryText(selected.slug);
-  const list = reviews.filter(review => review.game_slug === selected.slug)
+  const history = ratingsBySlug[selected.slug] || [];
+  const historyNode = $('review-history');
+  historyNode.parentElement.hidden = !history.length;
+  historyNode.replaceChildren(...history.map((entry, index) => trendChip(entry, history[index - 1], true)));
+  const gameReviews = reviews.filter(review => review.game_slug === selected.slug);
+  const list = gameReviews.filter(review => !feedbackFilter || feedbackFilter.includes(reviewStatusOf(review)))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id);
   let message = '';
   if (reviewStatus === 'loading') message = '피드백을 불러오는 중…';
   else if (reviewStatus === 'error') message = '피드백을 불러오지 못했습니다.';
+  else if (!list.length && gameReviews.length) message = '이 상태의 피드백이 없습니다.';
   else if (!list.length) message = summaries[selected.slug]?.review_count
     ? '최근 공개 목록에 이 게임의 피드백이 없습니다.'
     : '아직 등록된 피드백이 없습니다.';
   $('feedback-status').textContent = message;
   $('review-retry').hidden = reviewStatus !== 'error';
-  const signature = JSON.stringify(list);
+  const signature = JSON.stringify([list, history]);
   if ($('feedback-list').dataset.signature !== signature) {
     $('feedback-list').dataset.signature = signature;
-    $('feedback-list').replaceChildren(...list.map(feedbackItem));
+    $('feedback-list').replaceChildren(...list.map(review => feedbackItem(review, history)));
   }
 }
 
@@ -220,6 +271,18 @@ const starButtons = [1, 2, 3, 4, 5].map(value =>
 const tagButtons = tags.map(tag => toggle(tag, $('review-tags'), button => {
   button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
 }));
+const feedbackOptions = [
+  ['전체', ''],
+  ['📥 접수/수정중', ['new', 'in_progress']],
+  ['✅ 반영 완료', ['fixed']],
+  ['⏸️ 보류', ['wontfix']],
+];
+const feedbackButtons = feedbackOptions.map(([label, statuses]) =>
+  toggle(label, $('feedback-filters'), button => {
+    feedbackFilter = statuses;
+    feedbackButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    renderFeedback();
+  }));
 
 function resetReview() {
   form.reset();
@@ -239,7 +302,7 @@ function openReview(game, trigger) {
   hideToast();
   resetReview();
   dialog.showModal();
-  renderFeedback();
+  feedbackButtons[0].click();
 }
 
 function hideToast() {
@@ -263,10 +326,22 @@ function addReview(review) {
   const count = previous?.review_count || 0;
   const total = (previous?.avg_rating || 0) * count + review.rating;
   summaries[review.game_slug] = {
+    ...previous,
     review_count: count + 1,
     open_count: (previous?.open_count || 0) + Number(!review.resolved),
     avg_rating: total / (count + 1),
   };
+  if (review.app_version) {
+    const history = ratingsBySlug[review.game_slug] || [];
+    const entry = history.find(item => item.version === review.app_version);
+    const count = entry?.review_count || 0;
+    const updated = {
+      version: review.app_version,
+      review_count: count + 1,
+      avg_rating: ((entry?.avg_rating || 0) * count + review.rating) / (count + 1),
+    };
+    ratingsBySlug[review.game_slug] = versionRatings([...history.filter(item => item !== entry), updated]);
+  }
   reviews.unshift(review);
 }
 

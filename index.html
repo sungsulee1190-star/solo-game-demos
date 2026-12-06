@@ -63,6 +63,7 @@
         </div>
         <div class="rating-bar">
           <p></p>
+          <div class="gtags rating-tracking"></div>
           <button type="button" class="review-btn secondary">⭐ 별점 · 수정 코멘트 남기기</button>
         </div>
       </div>
@@ -79,6 +80,10 @@
         </div>
         <button type="button" id="close-review" class="secondary" aria-label="닫기" autofocus>✕</button>
       </header>
+      <section class="version-history" aria-labelledby="version-title" hidden>
+        <h3 id="version-title">버전별 별점 추이</h3>
+        <div id="review-history" class="gtags"></div>
+      </section>
       <form id="review-form">
         <p class="privacy-note">작성한 이름과 평가는 이 페이지에 공개됩니다.</p>
         <div class="identity">
@@ -103,6 +108,7 @@
       </form>
       <section aria-labelledby="feedback-title">
         <h3 id="feedback-title">누적 피드백</h3>
+        <div class="choices feedback-filters" id="feedback-filters" role="group" aria-label="피드백 상태 필터"></div>
         <p id="feedback-status" role="status"></p>
         <button type="button" id="review-retry" class="secondary" hidden>리뷰 다시 불러오기</button>
         <ul id="feedback-list"></ul>

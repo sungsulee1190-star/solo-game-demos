@@ -142,6 +142,12 @@ textarea { resize: vertical; }
 .play-btn { background: var(--accent, var(--navy)); }
 .rating-bar { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
 .rating-bar p, #review-summary { color: #713f12; font-size: 14px; font-weight: 700; }
+.rating-tracking:empty { display: none; }
+.rating-trend { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 5px; }
+.rating-trend > span { white-space: nowrap; }
+.rating-down { background: #fee2e2; color: #991b1b; }
+.in-progress { background: #fef3c7; color: #713f12; }
+.received { background: #e0f2fe; color: #075985; }
 
 dialog {
   width: min(640px, calc(100% - 32px));
@@ -160,6 +166,8 @@ dialog::backdrop { background: rgb(11 30 51 / .7); }
 .dialog-header h2 { font-size: 20px; line-height: 1.35; }
 #review-version, .privacy-note, .feedback-meta { color: var(--muted); font-size: 13px; }
 #close-review { flex: 0 0 44px; }
+.version-history { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.version-history h3 { font-size: 14px; margin-bottom: 4px; }
 #review-form { display: grid; gap: 12px; margin-bottom: 20px; }
 .identity { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
 fieldset { border: 0; min-width: 0; }
@@ -173,9 +181,12 @@ legend { margin-bottom: 4px; font-size: 14px; font-weight: 700; }
 #form-status:empty, #feedback-status:empty, #catalog-status:empty { display: none; }
 #form-status { color: #9a3412; font-size: 14px; }
 #feedback-list { list-style: none; display: grid; gap: 8px; margin-top: 8px; }
+.feedback-filters { margin: 6px 0 8px; }
+.feedback-filters .choice { border-radius: 999px; }
 .feedback { background: #f8fafc; border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
 .feedback p { white-space: pre-wrap; }
 .feedback .gtags { margin: 4px 0; }
+.feedback-detail { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-size: 14px; }
 .resolved { background: #dcfce7; color: #166534; }
 .toast {
   position: sticky;
