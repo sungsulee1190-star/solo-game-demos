@@ -1,9 +1,8 @@
-# Solo Game Demos — 3 Playable Web Prototypes
+# Solo Game Demos — 6 Playable Web Games
 
-Playable browser demos (zero install, zero ads, mobile & desktop friendly):
-
-1. **Cozy Shelf (코지 쉘프: 방 정리 달인)** — `./cozy-shelf/`
-2. **NekoGrid (네코그리드: 고양이 논리 퍼즐)** — `./nekogrid/`
-3. **Secret Phone (시크릿 폰: 사라진 24시간)** — `./secret-phone/`
-
-All demos store progress locally in browser `localStorage` and collect zero personal data.
+1. Cozy Shelf (`./cozy-shelf/`)
+2. NekoGrid (`./nekogrid/`)
+3. Secret Phone (`./secret-phone/`)
+4. Neon Core Defense (`./neon-core/`)
+5. Midnight Mandu Workshop (`./midnight-mandu/`)
+6. Orbit Prism (`./orbit-prism/`)
