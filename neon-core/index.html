@@ -1,29 +1,615 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070b14"><title>Neon Core v0.4: Idle Defense</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b14"><title>네온 코어 v0.3: 방치형 타워 디펜스</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
 <style>
-*{box-sizing:border-box}body{margin:0;background:#04060b;color:#e8f7ff;font:14px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}.game{width:min(100vw,480px);height:min(100dvh,900px);min-height:620px;display:flex;flex-direction:column;background:#070b14;border:1px solid #14253a;overflow:hidden;position:relative}.hud{padding: max(12px,env(safe-area-inset-top)) 14px 10px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#0b1220}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{background:#111e30;padding:6px 10px;border-radius:9px;color:#83f5ff}.gold{color:#ffd66e}.btn{color:#dffaff;background:#14243a;border:1px solid #25435f;border-radius:10px;min-height:46px;padding:8px 12px;font-weight:700;cursor:pointer;touch-action:manipulation}.btn:active{transform:scale(.97)}.btn.primary{background:#075e72;border-color:#16c5da}.btn:disabled{opacity:.4}.arena{flex:1;min-height:220px;position:relative}canvas{width:100%;height:100%;display:block}.status{padding:8px 14px;background:#0b1220}.bar{height:10px;background:#263043;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{height:100%;display:block;background:linear-gradient(90deg,#ff426d,#ffbd58);width:100%}.tabs{display:flex;gap:8px;padding:8px 10px 0;background:#0b1220}.tabs button{flex:1}.upgrades{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0b1220}.up{min-height:68px;text-align:left;font-size:12px}.up b{display:block;color:#8ef2ff;margin-bottom:4px}.modal{position:absolute;inset:0;background:#030712dd;display:grid;place-items:center;padding:22px;z-index:5}.card{background:#101d30;border:1px solid #23708a;border-radius:18px;padding:22px;text-align:center;width:min(100%,340px);box-shadow:0 0 40px #00d9ff22}.card h2{color:#71f5ff}.card .btn{width:100%;margin-top:9px}.hidden{display:none}.small{font-size:12px;color:#96a9ba}.toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);background:#133044;padding:10px 14px;border-radius:12px;z-index:3;white-space:nowrap;pointer-events:none}
-</style></head><body><main class="game"><header class="hud"><div class="row"><span class="pill" id="wave">WAVE 1</span><span class="pill">$ <b id="cash">0</b></span><span class="pill gold">◆ <b id="coins">0</b></span></div><div class="row"><button class="btn" id="boost">2× 부스트</button><button class="btn" id="mute">🔊</button><button class="btn" id="pause">Ⅱ</button></div></header><section class="arena"><canvas id="field"></canvas></section><section class="status"><div class="row"><span>코어 HP <b id="hp">50/50</b></span><span style="margin-left:auto">처치 <b id="kills">0</b></span></div><div class="bar"><i id="hpbar"></i></div></section><nav class="tabs"><button class="btn primary" data-tab="battle">전투 강화 · Cash</button><button class="btn" data-tab="permanent">영구 강화 · Coin</button></nav><section class="upgrades" id="upgrades"></section><div class="modal" id="modal"><div class="card"><h2>NEON CORE</h2><p>v0.4 · 마지막 코어를 지켜라.</p><p class="small">적을 자동 요격하고 자원을 모아 강화하세요.</p><button class="btn primary" id="start">전투 시작</button></div></div><div class="modal hidden" id="over"><div class="card"><h2>CORE DESTROYED</h2><p id="result"></p><button class="btn primary" id="double">광고 시뮬레이션 · 코인 2배</button><button class="btn" id="restart">다시 시작</button></div></div><div class="modal hidden" id="ad"><div class="card"><h2>보상형 광고</h2><p>테스트 광고 재생 중…</p><div class="bar"><i id="adbar"></i></div></div></div><div class="modal hidden" id="offline"><div class="card"><h2>오프라인 보상</h2><p id="offtext"></p><button class="btn primary" id="offclaim">보상 받기</button><button class="btn" id="offdouble">광고로 2배</button></div></div><div class="toast hidden" id="toast"></div></main><script>
-(()=>{'use strict';const BALANCE = {
-  range: 130, rangePerLevel: 10,
-  enemyBaseHp: 15, enemyHpGrowth: 1.15,
-  pressureWave: 6, lateHpGrowth: 1.75,
-  spawnSeconds: 2.3, spawnReduction: 0.025, lateSpawnReduction: 0.18, minSpawnSeconds: 1.2
-};
-function attackRange() { return BALANCE.range + battleLv.range * BALANCE.rangePerLevel; }
-function lateWaves(w) { return Math.max(0, w - BALANCE.pressureWave + 1); }
-function spawnInterval(w) {
-  return Math.max(BALANCE.minSpawnSeconds, BALANCE.spawnSeconds - w * BALANCE.spawnReduction - lateWaves(w) * BALANCE.lateSpawnReduction);
-}
-const SPRITES={tower:null,enemyBasic:null,enemyFast:null,enemyTank:null,boss:null};const SAVE='neon_core_save_v1';const $=s=>document.querySelector(s), canvas=$('#field'),ctx=canvas.getContext('2d');let save={coins:0,bestWave:1,perm:{damage:0,coins:0,hp:0,multi:0},muted:false};try{save={...save,...JSON.parse(localStorage.getItem(SAVE)||'{}')};save.perm={damage:0,coins:0,hp:0,multi:0,...save.perm}}catch{}let state='title',tab='battle',wave=1,cash=0,hp=50,maxHp=50,kills=0,elapsed=0,spawn=0,shot=0,boost=0,enemies=[],bolts=[],parts=[],battleLv={damage:0,rate:0,range:0,crit:0,hp:0},last=performance.now(),muted=!!save.muted;const specs={damage:['공격력',10],rate:['공격속도',15],range:['사거리',20],crit:['치명타',25],hp:['체력·재생',15],pDamage:['영구 공격력',20],pCoins:['영구 코인',30],pHp:['영구 체력',25],multi:['멀티샷',100]};function persist(){save.muted=muted;save.lastSavedAt=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){/* 샌드박스 프리뷰에서는 저장소가 차단될 수 있음 */}}function cost(k,lv){return Math.ceil((k[0]==='p'?specs[k][1]:specs[k][1])*Math.pow(k[0]==='p'?1.35:1.18,lv))}function upgrade(k){let perm=k[0]==='p'||k==='multi',key=perm?({pDamage:'damage',pCoins:'coins',pHp:'hp',multi:'multi'}[k]):k,lv=perm?save.perm[key]:battleLv[key],price=cost(k,lv);if(perm?save.coins<price:cash<price)return;if(perm){save.coins-=price;save.perm[key]++}else{cash-=price;battleLv[key]++}renderUI();persist()}function renderUI(){let keys=tab==='battle'?['damage','rate','range','crit','hp']:['pDamage','pCoins','pHp','multi'];$('#upgrades').innerHTML=keys.map(k=>{let perm=k[0]==='p'||k==='multi',key=perm?({pDamage:'damage',pCoins:'coins',pHp:'hp',multi:'multi'}[k]):k,lv=perm?save.perm[key]:battleLv[key],price=cost(k,lv);return `<button class="btn up" data-up="${k}"><b>${specs[k][0]} Lv.${lv}</b>${perm?'◆':'$'} ${price}</button>`}).join('');$('#coins').textContent=Math.floor(save.coins);$('#cash').textContent=Math.floor(cash);$('#wave').textContent='WAVE '+wave;$('#hp').textContent=`${Math.ceil(hp)}/${maxHp}`;$('#hpbar').style.width=Math.max(0,hp/maxHp*100)+'%';$('#kills').textContent=kills;$('#boost').textContent=boost>0?'2× '+Math.ceil(boost)+'s':'2× 부스트'}function resize(){let r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}new ResizeObserver(resize).observe(canvas);function spawnEnemy(){let a=Math.random()*Math.PI*2,r=Math.max(canvas.clientWidth,canvas.clientHeight)*.58+15,w=wave,boss=w%10===0&&Math.random()<.3,type=boss?'boss':Math.random()<.18?'fast':Math.random()<.2?'tank':'basic',hp0=Math.round(BALANCE.enemyBaseHp * BALANCE.enemyHpGrowth**(w-1) * BALANCE.lateHpGrowth**lateWaves(w))*(boss?8:type==='tank'?2:1);enemies.push({x:canvas.clientWidth/2+Math.cos(a)*r,y:canvas.clientHeight/2+Math.sin(a)*r,hp:hp0,max:hp0,type,r:boss?16:type==='tank'?12:9,speed:(type==='fast'?43:type==='tank'?20:28)*(1+w*.018),dmg:Math.max(1,2*1.15**(w-1)),atk:0})}function start(){state='play';$('#modal').classList.add('hidden');$('#over').classList.add('hidden');hp=maxHp=50+save.perm.hp*15;cash=0;wave=1;kills=0;elapsed=spawn=shot=0;enemies=[];battleLv={damage:0,rate:0,range:0,crit:0,hp:0};last=performance.now();renderUI()}function end(){state='over';save.bestWave=Math.max(save.bestWave,wave);persist();$('#result').textContent=`도달 웨이브 ${wave} · 처치 ${kills} · 이번 런 코인 ${Math.floor(runCoins)}`;$('#over').classList.remove('hidden')}let runCoins=0;function reward(mult=1){save.coins+=Math.floor(runCoins*mult);runCoins=0;persist();$('#over').classList.add('hidden');$('#modal').classList.remove('hidden');$('#modal').querySelector('h2').textContent='NEON CORE';$('#modal').querySelector('p').textContent=`보상을 받았습니다. 보유 코인 ${Math.floor(save.coins)}`;state='title'}function ad(fn){state='ad';$('#ad').classList.remove('hidden');$('#adbar').style.width='0';let t=0,id=setInterval(()=>{$('#adbar').style.width=(++t/20*100)+'%';if(t>=20){clearInterval(id);$('#ad').classList.add('hidden');state='play';fn()}},100)}function draw(dt){let w=canvas.clientWidth,h=canvas.clientHeight,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#122139';ctx.lineWidth=1;for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}let range=attackRange();ctx.beginPath();ctx.arc(cx,cy,range,0,Math.PI*2);ctx.setLineDash([4,8]);ctx.strokeStyle='#23dff755';ctx.stroke();ctx.setLineDash([]);let spin=elapsed*1.2;ctx.save();ctx.translate(cx,cy);ctx.rotate(spin);ctx.shadowBlur=28;ctx.shadowColor='#00eaff';ctx.fillStyle='#12394d';ctx.strokeStyle='#70f5ff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){let a=i*Math.PI/3;ctx.lineTo(Math.cos(a)*23,Math.sin(a)*23)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();enemies.forEach(e=>{ctx.fillStyle=e.type==='boss'?'#ff3fcf':e.type==='fast'?'#ffbd58':e.type==='tank'?'#a881ff':'#ff547b';ctx.shadowBlur=14;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.fillRect(e.x-e.r,e.y-e.r-5,e.r*2*Math.max(0,e.hp/e.max),2)});bolts.forEach(b=>{ctx.strokeStyle='#7ffaff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.tx,b.ty);ctx.stroke()});ctx.shadowBlur=0}
-function step(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(state==='play'){let speed=boost>0?2:1;elapsed+=dt*speed;boost=Math.max(0,boost-dt);spawn+=dt*speed;shot+=dt*speed;if(spawn>spawnInterval(wave)){spawn=0;spawnEnemy()}let rate=1+battleLv.rate*.15,damage=(6+battleLv.damage*3)*(1+save.perm.damage*.2);if(shot>1/rate&&enemies.length){
-  const cx=canvas.clientWidth/2, cy=canvas.clientHeight/2;
-  let nearest=attackRange(), target=null;
-  for(const enemy of enemies){
-    const distance=Math.hypot(enemy.x-cx,enemy.y-cy);
-    if(distance<=nearest){ nearest=distance; target=enemy; }
+*{box-sizing:border-box}body{margin:0;background:#04060b;color:#e8f7ff;font:14px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}.game{width:min(100vw,480px);height:min(100dvh,900px);min-height:620px;display:flex;flex-direction:column;background:#070b14;border:1px solid #14253a;overflow:hidden;position:relative}.hud{padding: max(12px,env(safe-area-inset-top)) 14px 10px;display:grid;grid-template-columns:1fr;gap:6px;background:#0b1220}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{background:#111e30;padding:6px 10px;border-radius:9px;color:#83f5ff}.gold{color:#ffd66e}.btn{color:#dffaff;background:#14243a;border:1px solid #25435f;border-radius:10px;min-height:46px;padding:8px 12px;font-weight:700;cursor:pointer;touch-action:manipulation}.btn:active{transform:scale(.97)}.btn.primary{background:#075e72;border-color:#16c5da}.btn:disabled{opacity:.4}.arena{flex:1;min-height:220px;position:relative}canvas{width:100%;height:100%;display:block}.status{padding:8px 14px;background:#0b1220}.bar{height:10px;background:#263043;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{height:100%;display:block;background:linear-gradient(90deg,#ff426d,#ffbd58);width:100%}.tabs{display:flex;gap:8px;padding:8px 10px 0;background:#0b1220}.tabs button{flex:1}.upgrades{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0b1220}.up{min-height:68px;text-align:left;font-size:12px}.up b{display:block;color:#8ef2ff;margin-bottom:4px}.modal{position:absolute;inset:0;background:#030712dd;display:grid;place-items:center;padding:22px;z-index:5}.card{background:#101d30;border:1px solid #23708a;border-radius:18px;padding:22px;text-align:center;width:min(100%,340px);box-shadow:0 0 40px #00d9ff22}.card h2{color:#71f5ff}.card .btn{width:100%;margin-top:9px}.hidden{display:none}.small{font-size:12px;color:#96a9ba}.toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);background:#133044;padding:10px 14px;border-radius:12px;z-index:3;white-space:nowrap;pointer-events:none}
+.controls{justify-content:space-between}.controls .btn{flex:1;min-height:44px;padding-inline:6px}
+.up{min-height:55px;padding-inline:8px}.up span,.up small{display:block}.up small{margin-top:3px;color:#a9bcd2}
+.arena #field{position:absolute;inset:0;touch-action:manipulation}.version{margin-left:auto}
+.shock{width:100%;margin-top:8px}.card a.btn{display:grid;place-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="game">
+  <header class="hud">
+    <div class="row">
+      <span class="pill" id="wave">WAVE 1</span>
+      <span class="pill">$ <b id="cash">0</b></span>
+      <span class="pill gold">◆ <b id="coins">0</b></span>
+      <span class="small version">v0.3</span>
+    </div>
+    <div class="row controls">
+      <button class="btn" id="boost" aria-label="2배 배속" aria-pressed="false">1×</button>
+      <button class="btn" id="mute" aria-label="음소거" aria-pressed="false">🔊</button>
+      <button class="btn" id="pause" aria-label="일시 정지">Ⅱ</button>
+    </div>
+  </header>
+  <section class="arena"><canvas id="field" aria-label="전장. 터치하면 충격파를 발동합니다."></canvas></section>
+  <section class="status">
+    <div class="row"><span>코어 HP <b id="hp">45/45</b></span><span style="margin-left:auto">처치 <b id="kills">0</b></span></div>
+    <div class="bar"><i id="hpbar"></i></div>
+    <button class="btn primary shock" id="shock">⚡ 충격파</button>
+  </section>
+  <nav class="tabs">
+    <button class="btn primary" data-tab="battle" aria-pressed="true">전투 강화 · Cash</button>
+    <button class="btn" data-tab="permanent" aria-pressed="false">영구 강화 · Coin</button>
+  </nav>
+  <section class="upgrades" id="upgrades"></section>
+  <div class="modal" id="modal"><div class="card">
+    <h2>NEON CORE</h2>
+    <p>v0.3 · 마지막 코어를 지켜라</p>
+    <p class="small">코어가 자동으로 공격합니다. 캐시로 무기를 강화하고, 적이 몰리면 충격파로 밀어내세요.</p>
+    <button class="btn primary" id="start">전투 시작</button>
+  </div></div>
+  <div class="modal hidden" id="over"><div class="card">
+    <h2>CORE DESTROYED</h2>
+    <p id="result"></p>
+    <button class="btn primary" id="restart">🔄 다시 시작</button>
+    <button class="btn" id="double">광고 시뮬레이션 · 코인 2배</button>
+    <a class="btn" href="https://sungsulee1190-star.github.io/solo-game-demos/?src=xpromo_neon-core" target="_blank" rel="noopener">🎮 다른 게임 해보기 ↗</a>
+    <a class="btn" href="https://sungsulee1190-star.github.io/solo-game-demos/" target="_blank" rel="noopener">⭐ v0.3 별점 재평가 ↗</a>
+  </div></div>
+  <div class="modal hidden" id="ad"><div class="card">
+    <h2>보상형 광고</h2><p>테스트 광고 재생 중…</p>
+    <div class="bar"><i id="adbar"></i></div>
+  </div></div>
+  <div class="toast hidden" id="toast" role="status"></div>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const SAVE = 'neon_core_save_v1';
+  const WAVE_SECONDS = 20;
+  const SPAWN_DISTANCE = 220;
+  const SHOCK_RADIUS = 155;
+  const SHOCK_COOLDOWN = 10;
+  const CORE_HIT_INTERVAL = 4;
+  const TAU = Math.PI * 2;
+  const enemyTypes = {
+    basic: { hp: 18, growth: 1.24, speed: 48, acceleration: .055, damage: 6, radius: 8, color: '#ff547b', cash: 5, coin: 1 },
+    fast: { hp: 11, growth: 1.20, speed: 88, acceleration: .055, damage: 5, radius: 7, color: '#ffbd58', cash: 5, coin: 1 },
+    tank: { hp: 48, growth: 1.26, speed: 34, acceleration: .04, damage: 14, radius: 13, color: '#a881ff', cash: 10, coin: 2 },
+    boss: { hp: 145, growth: 1.30, speed: 26, acceleration: 0, damage: 22, radius: 24, color: '#ff3fcf', cash: 40, coin: 12 }
+  };
+  const upgrades = {
+    battle: {
+      damage: ['공격력', 10, '+4 피해'],
+      rate: ['공격속도', 14, '+0.25발/초'],
+      multi: ['멀티샷', 22, '+1 타겟'],
+      range: ['사거리', 18, '+12 px'],
+      crit: ['치명타', 15, '+8%p 확률'],
+      hp: ['체력·재생', 14, '+10 HP · +0.45/초']
+    },
+    permanent: {
+      damage: ['영구 공격력', 20, '+20% 피해'],
+      coins: ['영구 코인', 30, '+15% 코인'],
+      hp: ['영구 체력', 25, '+15 HP'],
+      multi: ['영구 멀티샷', 100, '+1 타겟']
+    }
+  };
+  const sounds = {
+    shot: [480, 220, .08, .035, 'triangle'],
+    kill: [260, 600, .13, .05, 'sine'],
+    hit: [115, 48, .23, .12, 'triangle'],
+    shock: [170, 42, .38, .19, 'sine'],
+    upgrade: [520, 920, .20, .08, 'triangle'],
+    boss: [180, 85, .7, .14, 'sawtooth']
+  };
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('field');
+  const ctx = canvas.getContext('2d');
+  const defaultPerm = { damage: 0, coins: 0, hp: 0, multi: 0 };
+  let save = { coins: 0, bestWave: 1, perm: { ...defaultPerm }, muted: false };
+  try {
+    save = { ...save, ...JSON.parse(localStorage.getItem(SAVE) || '{}') };
+    save.perm = { ...defaultPerm, ...save.perm };
+  } catch {}
+
+  let state = 'title', tab = 'battle', muted = !!save.muted, audio, audioGain;
+  let speed = 1, wave = 1, elapsed = 0, waveTime = 0, spawn = 0, shot = 0, cooldown = 0;
+  let hp = 45, maxHp = 45, cash = 0, kills = 0, runCoins = 0;
+  let danger = false, shake = 0, toastTime = 0, hitCooldown = 0;
+  let enemies = [], bolts = [], parts = [], rings = [];
+  let battleLv = { damage: 0, rate: 0, multi: 0, range: 0, crit: 0, hp: 0 };
+  let last = performance.now();
+  let scale = 1, width = 0, height = 0;
+  const upgradeButtons = new Map();
+
+  function persist() {
+    save.muted = muted;
+    save.lastSavedAt = Date.now();
+    try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch {}
   }
-  if(target){ shot=0;
-target.hp-=damage*(Math.random()<.05+battleLv.crit*.02?2.5:1);bolts.push({x:canvas.clientWidth/2,y:canvas.clientHeight/2,tx:target.x,ty:target.y,life:.12});if(target.hp<=0){enemies=enemies.filter(e=>e!==target);kills++;cash+=Math.round(3*1.12**(wave-1));let c=Math.round(1*1.14**(wave-1)*(1+save.perm.coins*.15));runCoins+=c} }}enemies.forEach(e=>{let dx=canvas.clientWidth/2-e.x,dy=canvas.clientHeight/2-e.y,d=Math.hypot(dx,dy);if(d>18){e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt}else{e.atk+=dt;if(e.atk>1){e.atk=0;hp-=e.dmg}}});if(hp<maxHp)hp=Math.min(maxHp,hp+(0.5+battleLv.hp*.4)*dt);bolts=bolts.filter(b=>(b.life-=dt)>0);if(elapsed>25){wave++;elapsed=0}if(hp<=0)end();if(Math.random()<.0005)renderUI()}draw(dt);renderUI();requestAnimationFrame(step)}$('#upgrades').addEventListener('click',e=>{let b=e.target.closest('[data-up]');if(b)upgrade(b.dataset.up)});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('primary',x===b));renderUI()});$('#start').onclick=start;$('#restart').onclick=start;$('#double').onclick=()=>ad(()=>reward(2));$('#boost').onclick=()=>ad(()=>{boost+=300});$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';persist()};$('#pause').onclick=()=>{if(state==='play'){state='pause';$('#pause').textContent='▶'}else if(state==='pause'){state='play';last=performance.now();$('#pause').textContent='Ⅱ'}};$('#field').addEventListener('pointerdown',()=>{});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause';else if(!document.hidden&&state==='pause')last=performance.now()});$('#offline').classList.add('hidden');renderUI();requestAnimationFrame(step);setInterval(persist,5000);
-})();</script>
+
+  function resumeAudio() {
+    try {
+      if (!audio) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        audio = new Audio();
+        audioGain = audio.createGain();
+        audioGain.gain.value = muted ? 0 : 1;
+        audioGain.connect(audio.destination);
+      }
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+    } catch {}
+  }
+
+  function sound(name) {
+    if (muted || audio?.state !== 'running') return;
+    try {
+      const [from, to, duration, volume, type] = sounds[name];
+      const now = audio.currentTime;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(from, now);
+      oscillator.frequency.exponentialRampToValueAtTime(to, now + duration);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+      oscillator.connect(gain);
+      gain.connect(audioGain);
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    } catch {}
+  }
+
+  function price(key, level) {
+    return Math.ceil(upgrades[tab][key][1] * (tab === 'permanent' ? 1.35 : 1.28) ** level);
+  }
+
+  function upgrade(key) {
+    const permanent = tab === 'permanent';
+    const levels = permanent ? save.perm : battleLv;
+    const cost = price(key, levels[key]);
+    if (permanent ? save.coins < cost : state !== 'play' || cash < cost) return;
+
+    levels[key]++;
+    if (permanent) {
+      save.coins -= cost;
+      if (key === 'hp') addHealth(15);
+      persist();
+    } else {
+      cash -= cost;
+      if (key === 'hp') addHealth(10);
+    }
+    sound('upgrade');
+    renderUI();
+  }
+
+  function addHealth(amount) {
+    maxHp += amount;
+    hp += amount;
+  }
+
+  function buildUpgrades() {
+    upgradeButtons.clear();
+    for (const [key, [, , description]] of Object.entries(upgrades[tab])) {
+      const button = document.createElement('button');
+      button.className = 'btn up';
+      const label = document.createElement('b');
+      const cost = document.createElement('span');
+      const detail = document.createElement('small');
+      detail.textContent = description;
+      button.append(label, cost, detail);
+      button.onclick = () => upgrade(key);
+      upgradeButtons.set(key, { button, label, cost });
+    }
+    $('upgrades').replaceChildren(...Array.from(upgradeButtons.values(), item => item.button));
+  }
+
+  function setText(element, value) {
+    if (element.textContent !== value) element.textContent = value;
+  }
+
+  function renderUI() {
+    const permanent = tab === 'permanent';
+    const levels = permanent ? save.perm : battleLv;
+    for (const [key, { button, label, cost }] of upgradeButtons) {
+      const level = levels[key];
+      const amount = price(key, level);
+      setText(label, `${upgrades[tab][key][0]} Lv.${level}`);
+      setText(cost, `${permanent ? '◆' : '$'} ${amount}`);
+      const disabled = permanent ? save.coins < amount : state !== 'play' || cash < amount;
+      if (button.disabled !== disabled) button.disabled = disabled;
+    }
+    setText($('coins'), String(save.coins));
+    setText($('cash'), String(cash));
+    setText($('wave'), 'WAVE ' + wave);
+    setText($('hp'), `${Math.ceil(hp)}/${maxHp}`);
+    $('hpbar').style.width = hp / maxHp * 100 + '%';
+    setText($('kills'), String(kills));
+    setText($('shock'), cooldown > 0 ? `⚡ 충격파 · ${Math.ceil(cooldown)}초` : '⚡ 충격파');
+    const shockDisabled = state !== 'play' || cooldown > 0;
+    if ($('shock').disabled !== shockDisabled) $('shock').disabled = shockDisabled;
+  }
+
+  function spawnInterval(w) {
+    return [1.05, .85, .68, .57, .48][w - 1] ?? Math.max(.26, .48 - (w - 5) * .045);
+  }
+
+  function chooseEnemy() {
+    if (wave === 1 && waveTime < 10) return 'basic';
+    const roll = Math.random();
+    if (roll < .30) return 'fast';
+    return wave >= 2 && roll < .50 ? 'tank' : 'basic';
+  }
+
+  function spawnEnemy(type) {
+    const spec = enemyTypes[type];
+    const angle = Math.random() * TAU;
+    const level = wave - 1;
+    const max = spec.hp * spec.growth ** level;
+    enemies.push({
+      type, spec, angle, distance: SPAWN_DISTANCE, hp: max, max,
+      speed: spec.speed * (1 + level * spec.acceleration),
+      damage: spec.damage * 1.15 ** level, attack: 0, level
+    });
+  }
+
+  function damagePower() {
+    return (5 + battleLv.damage * 4) * (1 + save.perm.damage * .20);
+  }
+
+  function attackRange() {
+    return 128 + battleLv.range * 12;
+  }
+
+  function hit(enemy, damage) {
+    enemy.hp -= damage;
+    if (enemy.hp > 0) return;
+    kills++;
+    cash += Math.round(enemy.spec.cash * 1.12 ** enemy.level);
+    runCoins += enemy.spec.coin * 1.14 ** enemy.level * (1 + save.perm.coins * .15);
+    sound('kill');
+  }
+
+  function shockwave() {
+    if (state !== 'play' || cooldown > 0) return;
+    cooldown = SHOCK_COOLDOWN;
+    rings.push({ life: .42, max: .42 });
+    for (const enemy of enemies) {
+      if (enemy.distance > SHOCK_RADIUS) continue;
+      hit(enemy, damagePower() * 2.2);
+      enemy.distance += 70;
+      enemy.attack = 0;
+    }
+    enemies = enemies.filter(enemy => enemy.hp > 0);
+    sound('shock');
+    renderUI();
+  }
+
+  function start() {
+    state = 'play';
+    $('modal').classList.add('hidden');
+    $('over').classList.add('hidden');
+    hp = maxHp = 45 + save.perm.hp * 15;
+    wave = 1;
+    cash = 10;
+    hitCooldown = 0;
+    kills = runCoins = elapsed = waveTime = spawn = cooldown = shake = toastTime = 0;
+    shot = 1 / 1.05;
+    danger = false;
+    enemies = [];
+    bolts = [];
+    parts = [];
+    rings = [];
+    battleLv = { damage: 0, rate: 0, multi: 0, range: 0, crit: 0, hp: 0 };
+    $('toast').classList.add('hidden');
+    $('pause').textContent = 'Ⅱ';
+    $('pause').setAttribute('aria-label', '일시 정지');
+    last = performance.now();
+    renderUI();
+  }
+
+  function end() {
+    state = 'over';
+    save.bestWave = Math.max(save.bestWave, wave);
+    runCoins = Math.floor(runCoins);
+    save.coins += runCoins;
+    persist();
+    $('result').textContent = `도달 웨이브 ${wave} · 처치 ${kills} · 획득 코인 ${runCoins}`;
+    $('double').disabled = !runCoins;
+    $('over').classList.remove('hidden');
+    try { window.GameOpsTelemetry?.track('game_over', wave); } catch {}
+  }
+
+  function doubleReward() {
+    if (state !== 'over' || !runCoins) return;
+    state = 'ad';
+    $('ad').classList.remove('hidden');
+    $('adbar').style.width = '0';
+    let progress = 0;
+    const timer = setInterval(() => {
+      $('adbar').style.width = ++progress * 5 + '%';
+      if (progress < 20) return;
+      clearInterval(timer);
+      save.coins += runCoins;
+      $('result').textContent = `도달 웨이브 ${wave} · 처치 ${kills} · 획득 코인 ${runCoins * 2}`;
+      runCoins = 0;
+      persist();
+      $('double').disabled = true;
+      $('ad').classList.add('hidden');
+      state = 'over';
+      renderUI();
+    }, 100);
+  }
+
+  function fire(dt) {
+    const interval = 1 / (1.05 + battleLv.rate * .25);
+    shot = Math.min(interval, shot + dt);
+    if (shot < interval) return;
+    const targets = enemies.filter(enemy => enemy.distance <= attackRange())
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 1 + battleLv.multi + save.perm.multi);
+    if (!targets.length) return;
+
+    shot = 0;
+    sound('shot');
+    for (const enemy of targets) {
+      const critical = Math.random() < Math.min(1, .05 + battleLv.crit * .08);
+      bolts.push({ angle: enemy.angle, distance: enemy.distance, critical, life: .13 });
+      hit(enemy, damagePower() * (critical ? 2.5 : 1));
+    }
+    enemies = enemies.filter(enemy => enemy.hp > 0);
+  }
+
+  function coreHit(enemy) {
+    hp = Math.max(0, hp - enemy.damage);
+    shake = .22;
+    hitCooldown = CORE_HIT_INTERVAL;
+    for (let i = 0; i < 8; i++) {
+      const angle = enemy.angle + (Math.random() - .5) * 2;
+      parts.push({ angle, distance: 17, speed: 40 + Math.random() * 110, life: .32 });
+    }
+    sound('hit');
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    waveTime += dt;
+    if (waveTime + 1e-9 >= WAVE_SECONDS) {
+      waveTime = Math.max(0, waveTime - WAVE_SECONDS);
+      wave++;
+      if (wave % 3 === 0) {
+        spawnEnemy('boss');
+        $('toast').textContent = `⚠️ WAVE ${wave} BOSS 출현!`;
+        $('toast').classList.remove('hidden');
+        toastTime = 3;
+        sound('boss');
+      }
+    }
+    spawn += dt;
+    const interval = spawnInterval(wave);
+    while (spawn >= interval) {
+      spawn -= interval;
+      spawnEnemy(chooseEnemy());
+    }
+
+    cooldown = Math.max(0, cooldown - dt);
+    hitCooldown = Math.max(0, hitCooldown - dt);
+    shake = Math.max(0, shake - dt);
+    if (toastTime > 0) {
+      toastTime -= dt;
+      if (toastTime <= 0) $('toast').classList.add('hidden');
+    }
+    bolts = bolts.filter(bolt => (bolt.life -= dt) > 0);
+    rings = rings.filter(ring => (ring.life -= dt) > 0);
+    for (const part of parts) part.distance += part.speed * dt;
+    parts = parts.filter(part => (part.life -= dt) > 0);
+
+    fire(dt);
+    let attacker;
+    for (const enemy of enemies) {
+      const contact = 20 + enemy.spec.radius;
+      if (enemy.distance > contact) {
+        enemy.distance = Math.max(contact, enemy.distance - enemy.speed * dt);
+      } else {
+        enemy.attack += dt;
+        if (enemy.attack >= 1 && (!attacker || enemy.damage > attacker.damage)) attacker = enemy;
+      }
+    }
+    if (attacker && hitCooldown === 0) {
+      attacker.attack = 0;
+      coreHit(attacker);
+      if (hp <= 0) {
+        end();
+        return;
+      }
+    }
+    danger = enemies.some(enemy => enemy.distance <= 85);
+    hp = Math.min(maxHp, hp + (.15 + battleLv.hp * .45) * dt);
+  }
+
+  function resize() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = Math.min(1, Math.min(width, height) / 360);
+  }
+
+  function polygon(sides, radius, angle = 0) {
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const theta = angle + i * TAU / sides;
+      ctx.lineTo(Math.cos(theta) * radius, Math.sin(theta) * radius);
+    }
+    ctx.closePath();
+  }
+
+  function drawEnemy(enemy) {
+    const { angle, distance, spec, type } = enemy;
+    const boss = type === 'boss';
+    ctx.save();
+    ctx.translate(Math.cos(angle) * distance, Math.sin(angle) * distance);
+    ctx.fillStyle = ctx.shadowColor = spec.color;
+    ctx.shadowBlur = boss ? 24 : 12;
+    if (type === 'basic') {
+      ctx.beginPath();
+      ctx.arc(0, 0, spec.radius, 0, TAU);
+    } else {
+      polygon(type === 'fast' ? 3 : boss ? 6 : 4, spec.radius, angle + Math.PI);
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (boss) {
+      ctx.strokeStyle = '#ffe1f8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '16px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('👑', 0, 6);
+    }
+    const bar = spec.radius * 2;
+    ctx.fillStyle = '#30172b';
+    ctx.fillRect(-bar / 2, -spec.radius - 6, bar, boss ? 4 : 2);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-bar / 2, -spec.radius - 6, bar * enemy.hp / enemy.max, boss ? 4 : 2);
+    ctx.restore();
+  }
+
+  function draw() {
+    if (!width || !height) return;
+    ctx.clearRect(0, 0, width, height);
+    ctx.strokeStyle = '#122139';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = width / 2 % 32; x < width; x += 32) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = height / 2 % 32; y < height; y += 32) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(width / 2 + Math.sin(shake * 177) * shake * 19, height / 2 + Math.cos(shake * 142) * shake * 15);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.arc(0, 0, attackRange(), 0, TAU);
+    ctx.setLineDash([4, 8]);
+    ctx.strokeStyle = '#23dff755';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    polygon(6, 23, elapsed * 1.2);
+    ctx.shadowBlur = 28;
+    ctx.shadowColor = '#00eaff';
+    ctx.fillStyle = '#12394d';
+    ctx.strokeStyle = '#70f5ff';
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    if (hitCooldown > 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 27, -Math.PI / 2, -Math.PI / 2 + TAU * hitCooldown / CORE_HIT_INTERVAL);
+      ctx.strokeStyle = "#8febff99";
+      ctx.stroke();
+    }
+    for (const enemy of enemies) drawEnemy(enemy);
+    for (const bolt of bolts) {
+      ctx.globalAlpha = bolt.life / .13;
+      ctx.strokeStyle = bolt.critical ? '#ffdf8c' : '#7ffaff';
+      ctx.lineWidth = bolt.critical ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(bolt.angle) * bolt.distance, Math.sin(bolt.angle) * bolt.distance);
+      ctx.stroke();
+    }
+    for (const part of parts) {
+      ctx.globalAlpha = part.life / .32;
+      ctx.fillStyle = '#ffae72';
+      ctx.fillRect(Math.cos(part.angle) * part.distance, Math.sin(part.angle) * part.distance, 3, 3);
+    }
+    for (const ring of rings) {
+      const remaining = ring.life / ring.max;
+      ctx.globalAlpha = remaining;
+      ctx.strokeStyle = '#80f9ff';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, SHOCK_RADIUS * (1 - remaining), 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (danger || shake > 0) {
+      const radius = Math.hypot(width, height) / 2;
+      const vignette = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * .28, width / 2, height / 2, radius);
+      vignette.addColorStop(0, '#ff164e00');
+      vignette.addColorStop(1, `rgba(255,22,78,${.35 + Math.sin(elapsed * 9) * .15 + shake})`);
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  function step(now) {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    if (state === 'play' && !document.hidden) {
+      update(dt * speed);
+      renderUI();
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    button.onclick = () => {
+      if (tab === button.dataset.tab) return;
+      tab = button.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach(item => {
+        item.classList.toggle('primary', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      buildUpgrades();
+      renderUI();
+    };
+  });
+  $('start').onclick = start;
+  $('restart').onclick = start;
+  $('double').onclick = doubleReward;
+  $('shock').onclick = shockwave;
+  canvas.addEventListener('pointerdown', shockwave);
+  $('boost').onclick = () => {
+    speed = speed === 1 ? 2 : 1;
+    $('boost').textContent = speed + '×';
+    $('boost').setAttribute('aria-pressed', String(speed === 2));
+  };
+  function renderMute() {
+    $('mute').textContent = muted ? '🔇' : '🔊';
+    $('mute').setAttribute('aria-pressed', String(muted));
+  }
+  $('mute').onclick = () => {
+    muted = !muted;
+    if (audioGain) audioGain.gain.value = muted ? 0 : 1;
+    renderMute();
+    persist();
+  };
+  $('pause').onclick = () => {
+    if (state !== 'play' && state !== 'pause') return;
+    state = state === 'play' ? 'pause' : 'play';
+    $('pause').textContent = state === 'pause' ? '▶' : 'Ⅱ';
+    $('pause').setAttribute('aria-label', state === 'pause' ? '전투 재개' : '일시 정지');
+    renderUI();
+  };
+  document.addEventListener('pointerdown', resumeAudio, { capture: true });
+  document.addEventListener('keydown', resumeAudio);
+  document.addEventListener('visibilitychange', () => { last = performance.now(); });
+  new ResizeObserver(resize).observe(canvas);
+  buildUpgrades();
+  renderMute();
+  renderUI();
+  requestAnimationFrame(step);
+})();
+</script>
 <script defer src="../assets/telemetry.js" data-game-slug="neon-core"></script>
-</body></html>
+</body>
+</html>
