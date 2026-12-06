@@ -3,338 +3,119 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>미니 게임 데모 플레이그라운드 — 설치 없이 바로 플레이 (6종)</title>
-  <meta name="description" content="코지 쉘프, 네코그리드, 시크릿 폰, 네온 코어 디펜스, 심야 만두 공방, 오르빗 프리즘 6종 무료 웹 데모 포털. 앱 설치 없이 브라우저에서 바로 플레이하세요." />
+  <title>게임 테스트 플레이그라운드</title>
+  <meta name="description" content="개발 중인 게임을 플레이하고 별점과 수정 코멘트를 남기는 게임 테스트랩입니다." />
   <meta name="theme-color" content="#0F2942" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg: #FAF8F4;
-      --surface: #FFFFFF;
-      --ink: #141923;
-      --muted: #526071;
-      --border: #E7E3DA;
-      --navy: #0F2942;
-      --cozy: #B45309; --cozy-soft: #FEF3C7;
-      --neko: #047857; --neko-soft: #ECFDF5;
-      --phone: #3730A3; --phone-soft: #EEF2FF;
-      --neon: #0284C7; --neon-soft: #E0F2FE;
-      --mandu: #C2410C; --mandu-soft: #FFEDD5;
-      --orbit: #7C3AED; --orbit-soft: #F3E8FF;
-      --shadow: 0 8px 28px rgba(20, 25, 35, 0.07);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.72;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-      -webkit-font-smoothing: antialiased;
-    }
-    .hero {
-      background: linear-gradient(135deg, #0B1E33 0%, #143658 60%, #1B4965 100%);
-      color: #FFFFFF;
-      padding: 36px 20px 32px;
-      text-align: center;
-    }
-    .hero-inner { max-width: 960px; margin: 0 auto; }
-    .kicker {
-      display: inline-block; background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25); color: #A5F3FC;
-      font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
-    }
-    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 10px; }
-    .hero p { color: #CBD5E1; font-size: 14.8px; max-width: 56ch; margin: 0 auto 16px; }
-    .hero-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .hpill { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); padding: 4px 11px; border-radius: 999px; font-size: 12.2px; font-weight: 700; color: #F1F5F9; }
-    .share-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14);
-      color: #FFFFFF; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
-    }
-    .share-btn:hover { background: rgba(255,255,255,0.24); }
-    .share-msg { display: block; margin-top: 7px; font-size: 12px; color: #6EE7B7; min-height: 18px; font-weight: 700; }
-
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
-    .fbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
-    .fbtn {
-      border: 1.5px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
-    }
-    .fbtn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
-
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-    .gcard {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .gcard:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(20, 25, 35, 0.12); }
-
-    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; background: #0F172A; }
-    .shots.single { grid-template-columns: 1fr; }
-    .shots img { width: 100%; height: 205px; object-fit: contain; background: #0B1220; border-radius: 10px; display: block; }
-    .shots.single img { object-fit: cover; }
-
-    .gbody { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .gtags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { display: inline-block; font-size: 11.2px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-    .t-cozy { background: var(--cozy-soft); color: var(--cozy); }
-    .t-neko { background: var(--neko-soft); color: var(--neko); }
-    .t-phone { background: var(--phone-soft); color: var(--phone); }
-    .t-neon { background: var(--neon-soft); color: var(--neon); }
-    .t-mandu { background: var(--mandu-soft); color: var(--mandu); }
-    .t-orbit { background: var(--orbit-soft); color: var(--orbit); }
-    .t-muted { background: #F1F5F9; color: #334155; }
-
-    .gbody h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
-    .gdesc { font-size: 13.5px; color: #334155; }
-
-    .howto { background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; font-size: 12.6px; color: #1E293B; }
-    .howto > strong { display: block; margin-bottom: 5px; font-size: 12.4px; color: var(--navy); }
-    .howto ol { padding-left: 18px; }
-    .howto li { margin-bottom: 3px; }
-
-    .gacts { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-    .play-btn {
-      flex: 1; text-align: center; text-decoration: none; padding: 11px 14px; border-radius: 11px;
-      font-size: 14px; font-weight: 800; color: #FFFFFF;
-    }
-    .play-btn:hover { filter: brightness(0.92); }
-    .play-cozy { background: var(--cozy); }
-    .play-neko { background: var(--neko); }
-    .play-phone { background: var(--phone); }
-    .play-neon { background: var(--neon); }
-    .play-mandu { background: var(--mandu); }
-    .play-orbit { background: var(--orbit); }
-    .ext-btn {
-      text-decoration: none; padding: 11px 12px; border-radius: 11px;
-      border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--ink);
-      font-size: 12.8px; font-weight: 700; white-space: nowrap;
-    }
-    .ext-btn:hover { background: #F1F5F9; }
-
-    footer { border-top: 1px solid var(--border); background: #FFFFFF; padding: 22px 18px; text-align: center; font-size: 12.5px; color: var(--muted); }
-    footer a { color: var(--navy); font-weight: 700; text-decoration: none; margin: 0 8px; }
-
-    @media (max-width: 640px) {
-      .hero { padding: 28px 16px 24px; }
-      .shots img { height: 175px; }
-      .cards { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/portal.css" />
+  <script defer src="assets/telemetry.js" data-portal="1"></script>
+  <script type="module" src="assets/portal.mjs"></script>
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <div class="kicker">PLAYABLE WEB DEMOS · 6 GAMES LIVE</div>
-      <h1>🎮 미니 게임 데모 플레이그라운드</h1>
-      <p>앱 설치·회원가입·광고 없이 스마트폰과 PC 브라우저에서 바로 눌러 즐기는 6종의 무료 플레이 데모입니다.</p>
-      <div class="hero-pills">
-        <span class="hpill">⚡ 설치 0초 · 바로 실행</span>
-        <span class="hpill">🚫 테스트판 광고 0개</span>
-        <span class="hpill">📱 모바일·PC 모두 지원</span>
-        <span class="hpill">🔒 개인정보 미수집</span>
-      </div>
-      <button type="button" class="share-btn" onclick="copyInvite()">📋 친구에게 보낼 데모 초대 문구 복사</button>
-      <span class="share-msg" id="share-msg" aria-live="polite"></span>
+      <p class="kicker" id="kicker">PLAYABLE TEST LAB</p>
+      <h1>🎮 게임 테스트 플레이그라운드</h1>
+      <p>개발 중인 프로토타입을 직접 플레이하고 별점·수정 코멘트를 남겨 게임을 함께 다듬는 테스트 플레이그라운드입니다.</p>
+      <button type="button" class="share-btn" id="share">📋 테스트 링크 복사</button>
+      <p id="share-status" role="status"></p>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="fbar">
-      <button type="button" class="fbtn active" onclick="filterGames('all', this)">전체 6종 보기</button>
-      <button type="button" class="fbtn" onclick="filterGames('puzzle', this)">🧩 퍼즐 · 추리 (3종)</button>
-      <button type="button" class="fbtn" onclick="filterGames('idle', this)">⚡ 방치 · 디펜스 · 타이쿤 (3종)</button>
-    </div>
-
-    <div class="cards">
-      <!-- 1. Cozy Shelf -->
-      <article class="gcard" data-cat="puzzle">
-        <div class="shots">
-          <img src="./assets/cozy_1_play.png" alt="코지 쉘프 플레이 화면" loading="lazy" />
-          <img src="./assets/cozy_2_clear.png" alt="코지 쉘프 클리어 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-cozy">방 정리 · 3매칭</span><span class="tag t-muted">수작업 5판</span><span class="tag t-muted">⏱ 2~5분</span></div>
-          <h2>① 코지 쉘프: 방 정리 달인</h2>
-          <p class="gdesc">어지러운 방 소품 중 같은 물건 3개를 눌러 5칸 나무 선반에 모아 정리하는 힐링 퍼즐입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 10초 플레이 방법</strong>
-            <ol>
-              <li>위에 덮이지 않은 물건을 탭해 선반에 올립니다.</li>
-              <li>같은 소품 3개가 모이면 팡! 정리됩니다.</li>
-              <li>선반 5칸이 꽉 차기 전에 방을 모두 비우면 클리어!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-cozy" href="./cozy-shelf/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./cozy-shelf/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 2. NekoGrid -->
-      <article class="gcard" data-cat="puzzle">
-        <div class="shots">
-          <img src="./assets/neko_1_play.png" alt="네코그리드 플레이 화면" loading="lazy" />
-          <img src="./assets/neko_2_clear.png" alt="네코그리드 클리어 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-neko">고양이 논리 퍼즐</span><span class="tag t-muted">20판 + 데일리</span><span class="tag t-muted">⏱ 5~10분</span></div>
-          <h2>② 네코그리드: 고양이 논리 퍼즐</h2>
-          <p class="gdesc">가로·세로·색상 구역마다 숨은 고양이 1마리씩 찾는 무타이머 두뇌 퍼즐입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 3줄 규칙</strong>
-            <ol>
-              <li>가로·세로·색깔 구역마다 고양이 <strong>딱 1마리</strong>!</li>
-              <li>고양이끼리는 <strong>대각선 포함 붙기 금지</strong>.</li>
-              <li>1번 탭 = X 표시, 2번 탭 = 고양이 배치!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-neko" href="./nekogrid/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./nekogrid/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 3. Secret Phone -->
-      <article class="gcard" data-cat="puzzle">
-        <div class="shots">
-          <img src="./assets/phone_1_lock.png" alt="시크릿 폰 잠금화면" loading="lazy" />
-          <img src="./assets/phone_2_clue.png" alt="시크릿 폰 단서 탐색 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-phone">한국어 스마트폰 추리</span><span class="tag t-muted">EP.1 · 엔딩 3종</span><span class="tag t-muted">⏱ 10~15분</span></div>
-          <h2>③ 시크릿 폰: 사라진 24시간</h2>
-          <p class="gdesc">비 오는 밤 주운 스마트폰의 잠금을 풀고 5개 앱에서 단서 6개를 모아 사건을 푸는 추리 게임입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 10초 플레이 방법</strong>
-            <ol>
-              <li>잠금화면 알림에서 4자리 PIN 단서를 찾아 해제합니다.</li>
-              <li>메신저·사진첩·배달앱·메모장·통화기록을 조사하세요.</li>
-              <li>용의자 문자 선택에 따라 <strong>3가지 엔딩</strong>으로 갈립니다!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-phone" href="./secret-phone/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./secret-phone/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 4. Neon Core Defense -->
-      <article class="gcard" data-cat="idle">
-        <div class="shots single">
-          <img src="./assets/neon_thumb.jpg" alt="네온 코어 디펜스 컨셉 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-neon">방치형 타워 디펜스</span><span class="tag t-muted">영구 강화 루프</span><span class="tag t-muted">⏱ 3~10분</span></div>
-          <h2>④ 네온 코어: 방치형 타워 디펜스</h2>
-          <p class="gdesc">사방에서 몰려오는 기하학 드론을 자동 요격하고, 코인으로 코어를 영구 진화시키는 네온 디펜스입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 10초 플레이 방법</strong>
-            <ol>
-              <li>중앙 코어가 사거리 내 적을 자동 공격합니다.</li>
-              <li>전투 중 얻은 캐시로 공격력·공속·사거리를 즉시 강화하세요.</li>
-              <li>패배 후 코인으로 영구 스탯을 올려 더 높은 웨이브에 도전!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-neon" href="./neon-core/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./neon-core/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 5. Midnight Mandu Workshop -->
-      <article class="gcard" data-cat="idle">
-        <div class="shots single">
-          <img src="./assets/mandu_thumb.jpg" alt="심야 만두 공방 컨셉 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-mandu">힐링 아이들 타이쿤</span><span class="tag t-muted">지점 확장</span><span class="tag t-muted">⏱ 3~10분</span></div>
-          <h2>⑤ 심야 만두 공방: 아이들 타이쿤</h2>
-          <p class="gdesc">밤 12시에 열리는 만두 공방에서 찜기·튀김기·배달 스테이션을 키워 야시장 제국으로 넓히는 타이쿤입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 10초 플레이 방법</strong>
-            <ol>
-              <li>대나무 찜기가 자동으로 만두를 쪄 골드를 법니다.</li>
-              <li>찜기를 탭해 가속하고 하단 버튼으로 스테이션을 레벨업!</li>
-              <li>Lv.10·25·50 마일스톤마다 수익 2배가 폭발합니다!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-mandu" href="./midnight-mandu/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./midnight-mandu/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 6. Orbit Prism -->
-      <article class="gcard" data-cat="idle">
-        <div class="shots single">
-          <img src="./assets/orbit_thumb.jpg" alt="오르빗 프리즘 컨셉 화면" loading="lazy" />
-        </div>
-        <div class="gbody">
-          <div class="gtags"><span class="tag t-orbit">미니멀 인크리멘털</span><span class="tag t-muted">프리즘 분열</span><span class="tag t-muted">⏱ 3~15분</span></div>
-          <h2>⑥ 오르빗 프리즘: 미니멀 인크리멘털</h2>
-          <p class="gdesc">5개 네온 궤도 링이 고속 회전하며 빛의 띠를 만들고 차원 분열(프레스티지)로 진화하는 최면형 클리커입니다.</p>
-          <div class="howto">
-            <strong>🕹️ 10초 플레이 방법</strong>
-            <ol>
-              <li>링이 한 바퀴 돌 때마다 빛 에너지가 쌓입니다(탭 시 가속!).</li>
-              <li>에너지를 투자해 회전 속도를 올리고 외곽 링을 해금하세요.</li>
-              <li>초고속 빛의 띠에 도달하면 프리즘 분열로 자동화를 엽니다!</li>
-            </ol>
-          </div>
-          <div class="gacts">
-            <a class="play-btn play-orbit" href="./orbit-prism/">▶ 바로 플레이</a>
-            <a class="ext-btn" href="./orbit-prism/" target="_blank" rel="noopener">새 탭 ↗</a>
-          </div>
-        </div>
-      </article>
-    </div>
+    <form class="filters" id="filters" aria-label="게임 필터" hidden>
+      <label class="search">검색<input name="query" type="search" placeholder="게임명·장르·규칙 검색" /></label>
+      <label>개발 일자(월)<select name="devMonth"><option value="">전체 기간</option></select></label>
+      <label>장르<select name="genre"><option value="">전체 장르</option></select></label>
+      <label>플레이 형식<select name="playStyle"><option value="">전체 형식</option></select></label>
+      <label>완성 단계<select name="stage"><option value="">전체 단계</option></select></label>
+      <label>정렬<select name="sort">
+        <option value="newest">📅 최신 개발순</option>
+        <option value="oldest">📅 오래된순</option>
+        <option value="rating">⭐ 별점 높은순</option>
+        <option value="reviews">💬 코멘트 많은순</option>
+      </select></label>
+      <div class="filter-status">
+        <p id="count" role="status"></p>
+        <button type="reset" class="secondary">필터 초기화</button>
+      </div>
+    </form>
+    <p id="catalog-status" role="status">게임 목록을 불러오는 중…</p>
+    <button type="button" id="catalog-retry" class="secondary" hidden>게임 목록 다시 불러오기</button>
+    <div class="cards" id="cards"></div>
+    <p class="toast" id="page-toast" role="status" hidden></p>
   </main>
 
-  <footer>
-    <p style="margin-bottom:6px;">© 2026 Solo Game Studio · 6종 무료 웹 데모 포털 (게스트 로컬 저장 · 개인정보 미수집)</p>
-    <div>
-      <a href="./privacy.html">개인정보처리방침</a> ·
-      <a href="./terms.html">이용약관</a> ·
-      <a href="./app-ads.txt">app-ads.txt</a>
-    </div>
-  </footer>
+  <template id="card-template">
+    <article class="gcard">
+      <div class="shots"></div>
+      <div class="gbody">
+        <div class="gtags"></div>
+        <h2></h2>
+        <p class="gdesc"></p>
+        <div class="howto">
+          <strong>🕹️ 10초 플레이 방법</strong>
+          <ol></ol>
+        </div>
+        <div class="gacts">
+          <a class="play-btn">▶ 바로 플레이</a>
+          <a class="ext-btn" target="_blank" rel="noopener">새 탭 ↗</a>
+        </div>
+        <div class="rating-bar">
+          <p></p>
+          <button type="button" class="review-btn secondary">⭐ 별점 · 수정 코멘트 남기기</button>
+        </div>
+      </div>
+    </article>
+  </template>
 
-  <script>
-    function filterGames(cat, btn) {
-      document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.gcard').forEach(c => {
-        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
-      });
-    }
-    async function copyInvite() {
-      const url = window.location.href.split('#')[0];
-      const msg = [
-        "🎮 설치 없이 바로 해볼 수 있는 무료 미니 게임 6종 데모 만들었어요!",
-        "🧩 퍼즐·추리: 코지 쉘프 / 네코그리드 / 시크릿 폰",
-        "⚡ 방치·디펜스: 네온 코어 / 심야 만두 공방 / 오르빗 프리즘",
-        "",
-        "👉 바로 플레이: " + url
-      ].join("\n");
-      const out = document.getElementById('share-msg');
-      try {
-        await navigator.clipboard.writeText(msg);
-        out.textContent = "✅ 초대 문구와 링크가 복사됐습니다! 카톡에 붙여넣기 하세요.";
-      } catch (e) {
-        out.textContent = "링크를 복사해 공유하세요: " + url;
-      }
-    }
-  </script>
-<script defer src="assets/telemetry.js" data-portal="1"></script>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <div>
+          <h2 id="review-title"></h2>
+          <p id="review-version"></p>
+          <p id="review-summary"></p>
+        </div>
+        <button type="button" id="close-review" class="secondary" aria-label="닫기" autofocus>✕</button>
+      </header>
+      <form id="review-form">
+        <p class="privacy-note">작성한 이름과 평가는 이 페이지에 공개됩니다.</p>
+        <div class="identity">
+          <label>작성자 이름<input name="reviewerName" autocomplete="nickname" required /></label>
+          <label>역할<select name="reviewerRole">
+            <option value="owner">주인님</option>
+            <option value="codev">공동개발자</option>
+            <option value="tester" selected>테스터</option>
+          </select></label>
+        </div>
+        <fieldset>
+          <legend>별점 (필수)</legend>
+          <div class="stars" id="stars"></div>
+        </fieldset>
+        <fieldset>
+          <legend>수정 포인트 (복수 선택)</legend>
+          <div class="choices" id="review-tags"></div>
+        </fieldset>
+        <label>수정 코멘트<textarea name="comment" rows="3" placeholder="고치면 좋을 점이나 재미있었던 부분을 적어주세요."></textarea></label>
+        <button class="submit" type="submit">⭐ 평가 등록</button>
+        <p id="form-status" role="status"></p>
+      </form>
+      <section aria-labelledby="feedback-title">
+        <h3 id="feedback-title">누적 피드백</h3>
+        <p id="feedback-status" role="status"></p>
+        <button type="button" id="review-retry" class="secondary" hidden>리뷰 다시 불러오기</button>
+        <ul id="feedback-list"></ul>
+      </section>
+      <p class="toast" id="review-toast" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <footer>
+    <p>© 2026 Solo Game Studio · 게임 테스트 플레이그라운드</p>
+    <a href="./privacy.html">개인정보처리방침</a> ·
+    <a href="./terms.html">이용약관</a> ·
+    <a href="./app-ads.txt">app-ads.txt</a>
+  </footer>
 </body>
 </html>

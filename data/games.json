@@ -1,0 +1,149 @@
+[
+  {
+    "id": "G01",
+    "slug": "cozy-shelf",
+    "title": "코지 쉘프: 방 정리 달인",
+    "devDate": "2026-12-05",
+    "devMonth": "2026-12",
+    "genre": "퍼즐",
+    "genreDetail": "방 정리 · 3매칭",
+    "playStyle": "단판 클리어",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "2~5분",
+    "summary": "어지러운 방 소품 중 같은 물건 3개를 눌러 5칸 나무 선반에 모아 정리하는 힐링 퍼즐입니다.",
+    "howto": [
+      "위에 덮이지 않은 물건을 탭해 선반에 올립니다.",
+      "같은 소품 3개가 모이면 팡! 정리됩니다.",
+      "선반 5칸이 꽉 차기 전에 방을 모두 비우면 클리어!"
+    ],
+    "thumbs": [
+      "assets/cozy_1_play.png",
+      "assets/cozy_2_clear.png"
+    ],
+    "path": "cozy-shelf/",
+    "accent": "#b45309"
+  },
+  {
+    "id": "G02",
+    "slug": "nekogrid",
+    "title": "네코그리드: 고양이 논리 퍼즐",
+    "devDate": "2026-12-05",
+    "devMonth": "2026-12",
+    "genre": "퍼즐",
+    "genreDetail": "고양이 논리 퍼즐",
+    "playStyle": "데일리 논리",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "5~10분",
+    "summary": "가로·세로·색상 구역마다 숨은 고양이 1마리씩 찾는 무타이머 두뇌 퍼즐입니다.",
+    "howto": [
+      "가로·세로·색깔 구역마다 고양이 딱 1마리!",
+      "고양이끼리는 대각선 포함 붙기 금지.",
+      "1번 탭 = X 표시, 2번 탭 = 고양이 배치!"
+    ],
+    "thumbs": [
+      "assets/neko_1_play.png",
+      "assets/neko_2_clear.png"
+    ],
+    "path": "nekogrid/",
+    "accent": "#047857"
+  },
+  {
+    "id": "G07",
+    "slug": "secret-phone",
+    "title": "시크릿 폰: 사라진 24시간",
+    "devDate": "2026-12-05",
+    "devMonth": "2026-12",
+    "genre": "추리",
+    "genreDetail": "한국어 스마트폰 추리",
+    "playStyle": "스토리·조사",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "10~15분",
+    "summary": "비 오는 밤 주운 스마트폰의 잠금을 풀고 5개 앱에서 단서 6개를 모아 사건을 푸는 추리 게임입니다.",
+    "howto": [
+      "잠금화면 알림에서 4자리 PIN 단서를 찾아 해제합니다.",
+      "메신저·사진첩·배달앱·메모장·통화기록을 조사하세요.",
+      "용의자 문자 선택에 따라 3가지 엔딩으로 갈립니다!"
+    ],
+    "thumbs": [
+      "assets/phone_1_lock.png",
+      "assets/phone_2_clue.png"
+    ],
+    "path": "secret-phone/",
+    "accent": "#3730a3"
+  },
+  {
+    "id": "L01",
+    "slug": "neon-core",
+    "title": "네온 코어: 방치형 타워 디펜스",
+    "devDate": "2026-12-03",
+    "devMonth": "2026-12",
+    "genre": "디펜스",
+    "genreDetail": "방치형 타워 디펜스",
+    "playStyle": "무한·방치",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "3~10분",
+    "summary": "사방에서 몰려오는 기하학 드론을 자동 요격하고, 코인으로 코어를 영구 진화시키는 네온 디펜스입니다.",
+    "howto": [
+      "중앙 코어가 사거리 내 적을 자동 공격합니다.",
+      "전투 중 얻은 캐시로 공격력·공속·사거리를 즉시 강화하세요.",
+      "패배 후 코인으로 영구 스탯을 올려 더 높은 웨이브에 도전!"
+    ],
+    "thumbs": [
+      "assets/neon_thumb.jpg"
+    ],
+    "path": "neon-core/",
+    "accent": "#0369a1"
+  },
+  {
+    "id": "L02",
+    "slug": "midnight-mandu",
+    "title": "심야 만두 공방: 아이들 타이쿤",
+    "devDate": "2026-12-03",
+    "devMonth": "2026-12",
+    "genre": "타이쿤",
+    "genreDetail": "힐링 아이들 타이쿤",
+    "playStyle": "무한·방치",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "3~10분",
+    "summary": "밤 12시에 열리는 만두 공방에서 찜기·튀김기·배달 스테이션을 키워 야시장 제국으로 넓히는 타이쿤입니다.",
+    "howto": [
+      "대나무 찜기가 자동으로 만두를 쪄 골드를 법니다.",
+      "찜기를 탭해 가속하고 하단 버튼으로 스테이션을 레벨업!",
+      "Lv.10·25·50 마일스톤마다 수익 2배가 폭발합니다!"
+    ],
+    "thumbs": [
+      "assets/mandu_thumb.jpg"
+    ],
+    "path": "midnight-mandu/",
+    "accent": "#c2410c"
+  },
+  {
+    "id": "L03",
+    "slug": "orbit-prism",
+    "title": "오르빗 프리즘: 미니멀 인크리멘털",
+    "devDate": "2026-12-03",
+    "devMonth": "2026-12",
+    "genre": "인크리멘털",
+    "genreDetail": "미니멀 인크리멘털",
+    "playStyle": "무한·방치",
+    "stage": "prototype",
+    "version": "v0.2",
+    "estPlayTime": "3~15분",
+    "summary": "5개 네온 궤도 링이 고속 회전하며 빛의 띠를 만들고 차원 분열(프레스티지)로 진화하는 최면형 클리커입니다.",
+    "howto": [
+      "링이 한 바퀴 돌 때마다 빛 에너지가 쌓입니다(탭 시 가속!).",
+      "에너지를 투자해 회전 속도를 올리고 외곽 링을 해금하세요.",
+      "초고속 빛의 띠에 도달하면 프리즘 분열로 자동화를 엽니다!"
+    ],
+    "thumbs": [
+      "assets/orbit_thumb.jpg"
+    ],
+    "path": "orbit-prism/",
+    "accent": "#7c3aed"
+  }
+]
