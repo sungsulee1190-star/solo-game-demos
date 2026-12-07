@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>게임 테스트 플레이그라운드</title>
   <meta name="description" content="개발 중인 게임을 플레이하고 별점과 수정 코멘트를 남기는 게임 테스트랩입니다." />
-  <meta name="theme-color" content="#0F2942" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/svg+xml" href="assets/portal-icon.svg" />
   <link rel="stylesheet" href="assets/portal.css" />
   <script defer src="assets/telemetry.js" data-portal="1"></script>
   <script type="module" src="assets/portal.mjs"></script>
@@ -14,10 +14,10 @@
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <p class="kicker" id="kicker">PLAYABLE TEST LAB</p>
-      <h1>🎮 게임 테스트 플레이그라운드</h1>
-      <p>개발 중인 프로토타입을 직접 플레이하고 별점·수정 코멘트를 남겨 게임을 함께 다듬는 테스트 플레이그라운드입니다.</p>
-      <button type="button" class="share-btn" id="share">📋 테스트 링크 복사</button>
+      <p class="kicker" id="kicker">프로토타입 테스트</p>
+      <h1>게임 테스트 플레이그라운드</h1>
+      <p>개발 중인 게임을 직접 플레이해 보세요.<br />별점과 코멘트를 남겨주시면 다음 버전을 다듬는 데 도움이 됩니다.</p>
+      <button type="button" class="share-btn" id="share">테스트 링크 복사</button>
       <p id="share-status" role="status"></p>
     </div>
   </header>
@@ -30,10 +30,10 @@
       <label>플레이 형식<select name="playStyle"><option value="">전체 형식</option></select></label>
       <label>완성 단계<select name="stage"><option value="">전체 단계</option></select></label>
       <label>정렬<select name="sort">
-        <option value="newest">📅 최신 개발순</option>
-        <option value="oldest">📅 오래된순</option>
-        <option value="rating">⭐ 별점 높은순</option>
-        <option value="reviews">💬 코멘트 많은순</option>
+        <option value="newest">최신 개발순</option>
+        <option value="oldest">오래된순</option>
+        <option value="rating">별점 높은순</option>
+        <option value="reviews">코멘트 많은순</option>
       </select></label>
       <div class="filter-status">
         <p id="count" role="status"></p>
@@ -54,17 +54,17 @@
         <h2></h2>
         <p class="gdesc"></p>
         <div class="howto">
-          <strong>🕹️ 10초 플레이 방법</strong>
+          <strong>10초 플레이 방법</strong>
           <ol></ol>
         </div>
         <div class="gacts">
-          <a class="play-btn">▶ 바로 플레이</a>
-          <a class="ext-btn" target="_blank" rel="noopener">새 탭 ↗</a>
+          <a class="play-btn">바로 플레이</a>
+          <a class="ext-btn" target="_blank" rel="noopener">새 탭에서 열기</a>
         </div>
         <div class="rating-bar">
           <p></p>
           <div class="gtags rating-tracking"></div>
-          <button type="button" class="review-btn secondary">⭐ 별점 · 수정 코멘트 남기기</button>
+          <button type="button" class="review-btn secondary">별점 · 수정 코멘트 남기기</button>
         </div>
       </div>
     </article>
@@ -103,7 +103,7 @@
           <div class="choices" id="review-tags"></div>
         </fieldset>
         <label>수정 코멘트<textarea name="comment" rows="3" placeholder="고치면 좋을 점이나 재미있었던 부분을 적어주세요."></textarea></label>
-        <button class="submit" type="submit">⭐ 평가 등록</button>
+        <button class="submit" type="submit">평가 등록</button>
         <p id="form-status" role="status"></p>
       </form>
       <section aria-labelledby="feedback-title">

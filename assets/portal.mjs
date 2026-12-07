@@ -89,20 +89,19 @@ function renderCardTracking(node, slug) {
   const { in_progress_count, fixed_count } = summaries[slug] || {};
   const badges = [];
   if (previous) badges.push(trendChip(current || previous, current && previous));
-  if (in_progress_count > 0) badges.push(chip(`🔧 수정중 ${in_progress_count}`, 'in-progress'));
-  if (fixed_count > 0) badges.push(chip(`✅ 반영완료 ${fixed_count}`, 'resolved'));
+  if (in_progress_count > 0) badges.push(chip(`수정중 ${in_progress_count}`, 'in-progress'));
+  if (fixed_count > 0) badges.push(chip(`반영완료 ${fixed_count}`, 'resolved'));
   node.replaceChildren(...badges);
 }
 
 function createCard(game) {
   const card = $('card-template').content.firstElementChild.cloneNode(true);
   card.dataset.slug = game.slug;
-  card.style.setProperty('--accent', game.accent);
   card.querySelector('h2').textContent = game.title;
   card.querySelector('.gdesc').textContent = game.summary;
   card.querySelector('.gtags').append(
     chip(stages[game.stage] || game.stage, 'stage'),
-    ...[`📅 ${game.devDate}`, game.version, game.genre, game.playStyle, `⏱ ${game.estPlayTime}`].map(value => chip(value))
+    ...[game.devDate, game.version, game.genre, game.playStyle, game.estPlayTime].map(value => chip(value))
   );
   const shots = card.querySelector('.shots');
   shots.classList.toggle('single', game.thumbs.length === 1);
@@ -153,7 +152,7 @@ async function loadGames() {
     const response = await fetch('data/games.json');
     if (!response.ok) throw new Error('Catalog request failed');
     games = await response.json();
-    $('kicker').textContent = `PLAYABLE TEST LAB · ${games.length} GAMES`;
+    $('kicker').textContent = `프로토타입 테스트 · 게임 ${games.length}종`;
     for (const field of ['devMonth', 'genre', 'playStyle']) {
       const values = [...new Set(games.map(game => game[field]))];
       values.sort((a, b) => field === 'devMonth' ? b.localeCompare(a) : a.localeCompare(b, 'ko'));
@@ -211,10 +210,10 @@ function feedbackItem(review, history) {
   item.append(chips);
   if (review.comment) item.append(element('p', review.comment));
   if (review.action_plan?.trim()) {
-    item.append(element('p', `🛠️ 수정 방향: ${review.action_plan}`, 'feedback-detail in-progress'));
+    item.append(element('p', `수정 방향: ${review.action_plan}`, 'feedback-detail in-progress'));
   }
   if (review.resolved_note?.trim()) {
-    item.append(element('p', `📋 반영 내용: ${review.resolved_note}`, 'feedback-detail resolved'));
+    item.append(element('p', `반영 내용: ${review.resolved_note}`, 'feedback-detail resolved'));
   }
   const fixedVersion = review.fixed_in_version?.trim();
   if (reviewStatusOf(review) === 'fixed' && fixedVersion) {
@@ -273,9 +272,9 @@ const tagButtons = tags.map(tag => toggle(tag, $('review-tags'), button => {
 }));
 const feedbackOptions = [
   ['전체', ''],
-  ['📥 접수/수정중', ['new', 'in_progress']],
-  ['✅ 반영 완료', ['fixed']],
-  ['⏸️ 보류', ['wontfix']],
+  ['접수/수정중', ['new', 'in_progress']],
+  ['반영 완료', ['fixed']],
+  ['보류', ['wontfix']],
 ];
 const feedbackButtons = feedbackOptions.map(([label, statuses]) =>
   toggle(label, $('feedback-filters'), button => {
@@ -315,7 +314,7 @@ function showToast() {
   hideToast();
   const toast = dialog.open ? $('review-toast') : $('page-toast');
   toast.hidden = false;
-  toast.textContent = '✅ 평가를 등록했습니다.';
+  toast.textContent = '평가를 등록했습니다.';
   toastTimer = setTimeout(hideToast, 4500);
 }
 
@@ -381,7 +380,7 @@ form.addEventListener('submit', async event => {
   } finally {
     sending = false;
     submit.disabled = false;
-    submit.textContent = '⭐ 평가 등록';
+    submit.textContent = '평가 등록';
   }
 });
 
@@ -401,7 +400,7 @@ $('share').addEventListener('click', async () => {
   const url = location.href.split('#')[0];
   try {
     await navigator.clipboard.writeText(url);
-    $('share-status').textContent = '✅ 테스트 링크를 복사했습니다.';
+    $('share-status').textContent = '테스트 링크를 복사했습니다.';
   } catch {
     $('share-status').textContent = '테스트 링크 ' + url;
   }

@@ -1,8 +1,8 @@
 export const stages = {
-  prototype: '🧪 프로토타입',
-  revising: '🔧 피드백 수정중',
-  release_candidate: '✅ 출시 후보',
-  live: '🚀 정식 출시',
+  prototype: '프로토타입',
+  revising: '피드백 수정중',
+  release_candidate: '출시 후보',
+  live: '정식 출시',
 };
 
 const filterFields = ['devMonth', 'genre', 'playStyle', 'stage'];
@@ -29,7 +29,7 @@ export function selectGames(games, filters, summaries = {}) {
 }
 
 export function ratingText(summary) {
-  if (!summary?.review_count) return '⭐ 첫 평가 대기 중';
+  if (!summary?.review_count) return '첫 평가 대기 중';
   const { avg_rating, review_count, open_count } = summary;
-  return `⭐ ${Number(avg_rating).toFixed(1)} (리뷰 ${review_count}건 · 미해결 ${open_count})`;
+  return `★ ${Number(avg_rating).toFixed(1)} (리뷰 ${review_count}건 · 미해결 ${open_count})`;
 }
