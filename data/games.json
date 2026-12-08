@@ -1,5 +1,30 @@
 [
   {
+    "id": "G13",
+    "slug": "mahjong-daily",
+    "title": "큰타일 데일리 마작: 클래식 타일 매치",
+    "devDate": "2026-12-08",
+    "devMonth": "2026-12",
+    "genre": "퍼즐",
+    "genreDetail": "큰 타일 · 데일리 마작",
+    "playStyle": "단판 클리어",
+    "stage": "prototype",
+    "version": "v0.1",
+    "estPlayTime": "2–5분",
+    "summary": "시간 제한 없이 큰 마작 타일을 두 장씩 맞추는 퍼즐입니다. 매일 바뀌는 데일리 판과 클래식 15스테이지를 즐겨 보세요.",
+    "howto": [
+      "위가 비고 양옆 중 한쪽이 열린 타일을 고릅니다.",
+      "같은 그림의 타일 두 장을 눌러 짝을 맞춥니다.",
+      "막히면 힌트나 재배열을 쓰고, 모든 타일을 치우면 클리어합니다."
+    ],
+    "thumbs": [
+      "assets/mahjong_1_play.png",
+      "assets/mahjong_2_clear.png"
+    ],
+    "path": "mahjong-daily/",
+    "accent": "#000000"
+  },
+  {
     "id": "G01",
     "slug": "cozy-shelf",
     "title": "코지 쉘프: 방 정리 달인",
