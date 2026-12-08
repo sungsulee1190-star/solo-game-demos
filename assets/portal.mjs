@@ -152,7 +152,6 @@ async function loadGames() {
     const response = await fetch('data/games.json');
     if (!response.ok) throw new Error('Catalog request failed');
     games = await response.json();
-    $('kicker').textContent = `프로토타입 테스트 · 게임 ${games.length}종`;
     for (const field of ['devMonth', 'genre', 'playStyle']) {
       const values = [...new Set(games.map(game => game[field]))];
       values.sort((a, b) => field === 'devMonth' ? b.localeCompare(a) : a.localeCompare(b, 'ko'));
