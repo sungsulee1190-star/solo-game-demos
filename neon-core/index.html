@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b14"><title>네온 코어 v0.3: 방치형 타워 디펜스</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b14"><title>네온 코어 v0.4: 방치형 타워 디펜스</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
 <style>
 *{box-sizing:border-box}body{margin:0;background:#04060b;color:#e8f7ff;font:14px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}.game{width:min(100vw,480px);height:min(100dvh,900px);min-height:620px;display:flex;flex-direction:column;background:#070b14;border:1px solid #14253a;overflow:hidden;position:relative}.hud{padding: max(12px,env(safe-area-inset-top)) 14px 10px;display:grid;grid-template-columns:1fr;gap:6px;background:#0b1220}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{background:#111e30;padding:6px 10px;border-radius:9px;color:#83f5ff}.gold{color:#ffd66e}.btn{color:#dffaff;background:#14243a;border:1px solid #25435f;border-radius:10px;min-height:46px;padding:8px 12px;font-weight:700;cursor:pointer;touch-action:manipulation}.btn:active{transform:scale(.97)}.btn.primary{background:#075e72;border-color:#16c5da}.btn:disabled{opacity:.4}.arena{flex:1;min-height:220px;position:relative}canvas{width:100%;height:100%;display:block}.status{padding:8px 14px;background:#0b1220}.bar{height:10px;background:#263043;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{height:100%;display:block;background:linear-gradient(90deg,#ff426d,#ffbd58);width:100%}.tabs{display:flex;gap:8px;padding:8px 10px 0;background:#0b1220}.tabs button{flex:1}.upgrades{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0b1220}.up{min-height:68px;text-align:left;font-size:12px}.up b{display:block;color:#8ef2ff;margin-bottom:4px}.modal{position:absolute;inset:0;background:#030712dd;display:grid;place-items:center;padding:22px;z-index:5}.card{background:#101d30;border:1px solid #23708a;border-radius:18px;padding:22px;text-align:center;width:min(100%,340px);box-shadow:0 0 40px #00d9ff22}.card h2{color:#71f5ff}.card .btn{width:100%;margin-top:9px}.hidden{display:none}.small{font-size:12px;color:#96a9ba}.toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);background:#133044;padding:10px 14px;border-radius:12px;z-index:3;white-space:nowrap;pointer-events:none}
@@ -15,7 +15,7 @@
       <span class="pill" id="wave">WAVE 1</span>
       <span class="pill">$ <b id="cash">0</b></span>
       <span class="pill gold">◆ <b id="coins">0</b></span>
-      <span class="small version">v0.3</span>
+      <span class="small version">v0.4</span>
     </div>
     <div class="row controls">
       <button class="btn" id="boost" aria-label="2배 배속" aria-pressed="false">1×</button>
@@ -36,7 +36,7 @@
   <section class="upgrades" id="upgrades"></section>
   <div class="modal" id="modal"><div class="card">
     <h2>NEON CORE</h2>
-    <p>v0.3 · 마지막 코어를 지켜라</p>
+    <p>v0.4 · 마지막 코어를 지켜라</p>
     <p class="small">코어가 자동으로 공격합니다. 캐시로 무기를 강화하고, 적이 몰리면 충격파로 밀어내세요.</p>
     <button class="btn primary" id="start">전투 시작</button>
   </div></div>
@@ -46,7 +46,7 @@
     <button class="btn primary" id="restart">🔄 다시 시작</button>
     <button class="btn" id="double">광고 시뮬레이션 · 코인 2배</button>
     <a class="btn" href="https://sungsulee1190-star.github.io/solo-game-demos/?src=xpromo_neon-core" target="_blank" rel="noopener">🎮 다른 게임 해보기 ↗</a>
-    <a class="btn" href="https://sungsulee1190-star.github.io/solo-game-demos/" target="_blank" rel="noopener">⭐ v0.3 별점 재평가 ↗</a>
+    <a class="btn" href="https://sungsulee1190-star.github.io/solo-game-demos/" target="_blank" rel="noopener">⭐ v0.4 별점 재평가 ↗</a>
   </div></div>
   <div class="modal hidden" id="ad"><div class="card">
     <h2>보상형 광고</h2><p>테스트 광고 재생 중…</p>
@@ -63,13 +63,15 @@
   const SPAWN_DISTANCE = 220;
   const SHOCK_RADIUS = 155;
   const SHOCK_COOLDOWN = 10;
-  const CORE_HIT_INTERVAL = 4;
+  const ENEMY_ATTACK_INTERVAL = 1.35;
+  const CORE_HIT_INTERVAL = .45;
+  const BOSS_INTRO_SECONDS = 2.4;
   const TAU = Math.PI * 2;
   const enemyTypes = {
-    basic: { hp: 18, growth: 1.24, speed: 48, acceleration: .055, damage: 6, radius: 8, color: '#ff547b', cash: 5, coin: 1 },
-    fast: { hp: 11, growth: 1.20, speed: 88, acceleration: .055, damage: 5, radius: 7, color: '#ffbd58', cash: 5, coin: 1 },
-    tank: { hp: 48, growth: 1.26, speed: 34, acceleration: .04, damage: 14, radius: 13, color: '#a881ff', cash: 10, coin: 2 },
-    boss: { hp: 145, growth: 1.30, speed: 26, acceleration: 0, damage: 22, radius: 24, color: '#ff3fcf', cash: 40, coin: 12 }
+    basic: { hp: 18, growth: 1.24, speed: 48, acceleration: .055, damage: 4, radius: 8, color: '#ff547b', cash: 6, coin: 1 },
+    fast: { hp: 11, growth: 1.20, speed: 88, acceleration: .055, damage: 3.5, radius: 7, color: '#ffbd58', cash: 6, coin: 1 },
+    tank: { hp: 48, growth: 1.26, speed: 34, acceleration: .04, damage: 9, radius: 13, color: '#a881ff', cash: 10, coin: 2 },
+    boss: { hp: 115, growth: 1.24, speed: 26, acceleration: 0, damage: 15, radius: 24, color: '#ff3fcf', cash: 40, coin: 12 }
   };
   const upgrades = {
     battle: {
@@ -87,13 +89,18 @@
       multi: ['영구 멀티샷', 100, '+1 타겟']
     }
   };
+  // Each cue has two swept tones and a filtered noise burst.
   const sounds = {
-    shot: [480, 220, .08, .035, 'triangle'],
-    kill: [260, 600, .13, .05, 'sine'],
-    hit: [115, 48, .23, .12, 'triangle'],
-    shock: [170, 42, .38, .19, 'sine'],
-    upgrade: [520, 920, .20, .08, 'triangle'],
-    boss: [180, 85, .7, .14, 'sawtooth']
+    shot: { voices: [[660, 240, .09, .06, 'triangle'], [1290, 390, .05, .025, 'sine']], noise: [3100, 1500, .05, .055] },
+    crit: { voices: [[1600, 680, .09, .04, 'triangle'], [2350, 1100, .06, .03, 'sine']], noise: [5800, 2400, .06, .06] },
+    kill: { voices: [[310, 90, .13, .05, 'triangle'], [570, 190, .08, .035, 'sine']], noise: [2400, 420, .12, .075] },
+    tank: { voices: [[135, 47, .25, .085, 'triangle'], [260, 71, .17, .045, 'sine']], noise: [1500, 200, .19, .10] },
+    hit: { voices: [[115, 48, .23, .10, 'triangle'], [210, 85, .12, .04, 'sine']], noise: [850, 280, .12, .06] },
+    shock: { voices: [[175, 34, .48, .18, 'sine'], [320, 51, .41, .07, 'triangle']], noise: [5900, 160, .34, .13] },
+    upgrade: { voices: [[520, 780, .18, .06, 'triangle'], [780, 1170, .20, .03, 'sine', .04]], noise: [3000, 4600, .05, .024] },
+    boss: { voices: [[145, 91, .70, .11, 'sawtooth'], [108, 68, .54, .09, 'triangle', .14]], noise: [1100, 310, .35, .08] },
+    bossDown: { voices: [[150, 35, .65, .18, 'triangle'], [225, 52, .56, .10, 'sine']], noise: [3400, 120, .50, .16] },
+    wave: { voices: [[523, 523, .22, .07, 'sine'], [784, 1047, .30, .055, 'triangle', .12]], noise: [3400, 5800, .07, .024] }
   };
 
   const $ = id => document.getElementById(id);
@@ -106,11 +113,13 @@
     save.perm = { ...defaultPerm, ...save.perm };
   } catch {}
 
-  let state = 'title', tab = 'battle', muted = !!save.muted, audio, audioGain;
+  let state = 'title', tab = 'battle', muted = !!save.muted, audio, audioGain, noiseBuffer;
   let speed = 1, wave = 1, elapsed = 0, waveTime = 0, spawn = 0, shot = 0, cooldown = 0;
   let hp = 45, maxHp = 45, cash = 0, kills = 0, runCoins = 0;
+  let bossIntroPause = 0;
   let danger = false, shake = 0, toastTime = 0, hitCooldown = 0;
-  let enemies = [], bolts = [], parts = [], rings = [];
+  let enemies = [], bolts = [], parts = [], rings = [], captions = [];
+  let muzzleFlash = 0, shockFlash = 0, coreFlash = 0;
   let battleLv = { damage: 0, rate: 0, multi: 0, range: 0, crit: 0, hp: 0 };
   let last = performance.now();
   let scale = 1, width = 0, height = 0;
@@ -136,27 +145,53 @@
     } catch {}
   }
 
+  function envelope(source, start, duration, volume) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(.001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + .006);
+    gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+    source.connect(gain);
+    gain.connect(audioGain);
+  }
+
   function sound(name) {
     if (muted || audio?.state !== 'running') return;
     try {
-      const [from, to, duration, volume, type] = sounds[name];
+      if (!noiseBuffer) {
+        noiseBuffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * .5), audio.sampleRate);
+        const samples = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      }
+      const { voices, noise } = sounds[name];
       const now = audio.currentTime;
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(from, now);
-      oscillator.frequency.exponentialRampToValueAtTime(to, now + duration);
-      gain.gain.setValueAtTime(volume, now);
-      gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-      oscillator.connect(gain);
-      gain.connect(audioGain);
-      oscillator.start(now);
-      oscillator.stop(now + duration);
+      const pitch = name === 'shot' ? .94 + Math.random() * .12 : 1;
+      for (const [from, to, duration, volume, type, delay = 0] of voices) {
+        const start = now + delay;
+        const oscillator = audio.createOscillator();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(from * pitch, start);
+        oscillator.frequency.exponentialRampToValueAtTime(to * pitch, start + duration);
+        envelope(oscillator, start, duration, volume);
+        oscillator.start(start);
+        oscillator.stop(start + duration);
+      }
+
+      const [from, to, duration, volume] = noise;
+      const burst = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      burst.buffer = noiseBuffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(from * pitch, now);
+      filter.frequency.exponentialRampToValueAtTime(to * pitch, now + duration);
+      burst.connect(filter);
+      envelope(filter, now, duration, volume);
+      burst.start(now);
+      burst.stop(now + duration);
     } catch {}
   }
 
   function price(key, level) {
-    return Math.ceil(upgrades[tab][key][1] * (tab === 'permanent' ? 1.35 : 1.28) ** level);
+    return Math.ceil(upgrades[tab][key][1] * (tab === 'permanent' ? 1.35 : 1.65) ** level);
   }
 
   function upgrade(key) {
@@ -226,25 +261,27 @@
   }
 
   function spawnInterval(w) {
-    return [1.05, .85, .68, .57, .48][w - 1] ?? Math.max(.26, .48 - (w - 5) * .045);
+    return [4.5, 2.9, 1.10, .8, .57][w - 1] ?? Math.max(.26, .57 - (w - 5) * .075);
   }
 
   function chooseEnemy() {
     if (wave === 1 && waveTime < 10) return 'basic';
     const roll = Math.random();
     if (roll < .30) return 'fast';
-    return wave >= 2 && roll < .50 ? 'tank' : 'basic';
+    const tankChance = wave === 2 ? .12 : wave >= 3 ? .20 : 0;
+    return roll < .30 + tankChance ? 'tank' : 'basic';
   }
 
   function spawnEnemy(type) {
     const spec = enemyTypes[type];
     const angle = Math.random() * TAU;
     const level = wave - 1;
-    const max = spec.hp * spec.growth ** level;
+    const lateGrowth = type === 'boss' ? 1 : 1.36 ** Math.max(0, wave - 6);
+    const max = spec.hp * spec.growth ** level * lateGrowth;
     enemies.push({
       type, spec, angle, distance: SPAWN_DISTANCE, hp: max, max,
       speed: spec.speed * (1 + level * spec.acceleration),
-      damage: spec.damage * 1.15 ** level, attack: 0, level
+      damage: spec.damage * 1.13 ** level, attack: 0, hitFlash: 0, level
     });
   }
 
@@ -256,19 +293,64 @@
     return 128 + battleLv.range * 12;
   }
 
-  function hit(enemy, damage) {
-    enemy.hp -= damage;
-    if (enemy.hp > 0) return;
+  function burst(x, y, count, color, lifetime, speed, size) {
+    for (let i = 0; i < count; i++) {
+      const angle = (i + Math.random()) * TAU / count;
+      const drift = speed * (.45 + Math.random() * .55);
+      const life = lifetime * (.65 + Math.random() * .35);
+      parts.push({ x, y, vx: Math.cos(angle) * drift, vy: Math.sin(angle) * drift,
+        color, life, max: life, size: size * (.55 + Math.random() * .45) });
+    }
+  }
+
+  function ring(x, y, radius, color, life, width) {
+    rings.push({ x, y, radius, color, life, max: life, width });
+  }
+
+  function floatText(text, x, y, color) {
+    if (captions.length >= 24) captions.shift();
+    captions.push({ text, x, y, color, life: 1 });
+  }
+
+  function kill(enemy, x, y) {
+    const { type, spec, level } = enemy;
+    const reward = Math.round(spec.cash * 1.12 ** level);
     kills++;
-    cash += Math.round(enemy.spec.cash * 1.12 ** enemy.level);
-    runCoins += enemy.spec.coin * 1.14 ** enemy.level * (1 + save.perm.coins * .15);
-    sound('kill');
+    cash += reward;
+    runCoins += spec.coin * 1.14 ** level * (1 + save.perm.coins * .15);
+    if (type === 'boss') {
+      burst(x, y, 30, spec.color, .69, 190, 7);
+      ring(x, y, 102, spec.color, .54, 6);
+      ring(x, y, 68, '#fff', .34, 3);
+      floatText(`BOSS DOWN! +$${reward}`, x, y - 26, '#ffc3f3');
+      shake = .32;
+      sound('bossDown');
+    } else if (type === 'tank') {
+      burst(x, y, 16, spec.color, .45, 125, 5);
+      ring(x, y, 40, spec.color, .31, 3);
+      sound('tank');
+    } else {
+      burst(x, y, 10, spec.color, .33, 105, 4);
+      sound('kill');
+    }
+  }
+
+  function hit(enemy, damage, critical = false) {
+    const x = Math.cos(enemy.angle) * enemy.distance;
+    const y = Math.sin(enemy.angle) * enemy.distance;
+    enemy.hp -= damage;
+    enemy.hitFlash = .09;
+    burst(x, y, 4, critical ? '#ffdf8c' : '#e3ffff', .18, 105, 3);
+    if (critical) floatText(`CRIT! -${Math.round(damage)}`, x, y - 12, '#ffdf8c');
+    if (enemy.hp <= 0) kill(enemy, x, y);
   }
 
   function shockwave() {
     if (state !== 'play' || cooldown > 0) return;
     cooldown = SHOCK_COOLDOWN;
-    rings.push({ life: .42, max: .42 });
+    shockFlash = .22;
+    ring(0, 0, SHOCK_RADIUS, '#56dcff', .45, 6);
+    ring(0, 0, SHOCK_RADIUS * .82, '#ddffff', .33, 3);
     for (const enemy of enemies) {
       if (enemy.distance > SHOCK_RADIUS) continue;
       hit(enemy, damagePower() * 2.2);
@@ -286,8 +368,8 @@
     $('over').classList.add('hidden');
     hp = maxHp = 45 + save.perm.hp * 15;
     wave = 1;
-    cash = 10;
-    hitCooldown = 0;
+    cash = 18;
+    hitCooldown = bossIntroPause = 0;
     kills = runCoins = elapsed = waveTime = spawn = cooldown = shake = toastTime = 0;
     shot = 1 / 1.05;
     danger = false;
@@ -295,6 +377,8 @@
     bolts = [];
     parts = [];
     rings = [];
+    captions = [];
+    muzzleFlash = shockFlash = coreFlash = 0;
     battleLv = { damage: 0, rate: 0, multi: 0, range: 0, crit: 0, hp: 0 };
     $('toast').classList.add('hidden');
     $('pause').textContent = 'Ⅱ';
@@ -346,43 +430,53 @@
     if (!targets.length) return;
 
     shot = 0;
+    muzzleFlash = .12;
     sound('shot');
+    let anyCritical = false;
     for (const enemy of targets) {
       const critical = Math.random() < Math.min(1, .05 + battleLv.crit * .08);
       bolts.push({ angle: enemy.angle, distance: enemy.distance, critical, life: .13 });
-      hit(enemy, damagePower() * (critical ? 2.5 : 1));
+      ring(Math.cos(enemy.angle) * enemy.distance, Math.sin(enemy.angle) * enemy.distance,
+        critical ? 25 : 17, critical ? '#ffdf8c' : '#7ffaff', .19, 2);
+      hit(enemy, damagePower() * (critical ? 2.5 : 1), critical);
+      anyCritical ||= critical;
     }
+    if (anyCritical) sound('crit');
     enemies = enemies.filter(enemy => enemy.hp > 0);
   }
 
   function coreHit(enemy) {
     hp = Math.max(0, hp - enemy.damage);
-    shake = .22;
+    shake = Math.max(shake, .22);
+    coreFlash = .22;
     hitCooldown = CORE_HIT_INTERVAL;
-    for (let i = 0; i < 8; i++) {
-      const angle = enemy.angle + (Math.random() - .5) * 2;
-      parts.push({ angle, distance: 17, speed: 40 + Math.random() * 110, life: .32 });
-    }
+    burst(Math.cos(enemy.angle) * 17, Math.sin(enemy.angle) * 17, 8, '#ffae72', .32, 150, 4);
     sound('hit');
   }
 
   function update(dt) {
     elapsed += dt;
     waveTime += dt;
+    bossIntroPause = Math.max(0, bossIntroPause - dt);
     if (waveTime + 1e-9 >= WAVE_SECONDS) {
       waveTime = Math.max(0, waveTime - WAVE_SECONDS);
       wave++;
+      const bonus = 12 + wave * 4;
+      cash += bonus;
+      floatText(`WAVE ${wave} +$${bonus}`, 0, -47, '#92f9ff');
+      sound('wave');
       if (wave % 3 === 0) {
         spawnEnemy('boss');
+        bossIntroPause = BOSS_INTRO_SECONDS;
         $('toast').textContent = `⚠️ WAVE ${wave} BOSS 출현!`;
         $('toast').classList.remove('hidden');
         toastTime = 3;
         sound('boss');
       }
     }
-    spawn += dt;
+    if (bossIntroPause === 0) spawn += dt;
     const interval = spawnInterval(wave);
-    while (spawn >= interval) {
+    while (bossIntroPause === 0 && spawn >= interval) {
       spawn -= interval;
       spawnEnemy(chooseEnemy());
     }
@@ -390,24 +484,32 @@
     cooldown = Math.max(0, cooldown - dt);
     hitCooldown = Math.max(0, hitCooldown - dt);
     shake = Math.max(0, shake - dt);
+    muzzleFlash = Math.max(0, muzzleFlash - dt);
+    shockFlash = Math.max(0, shockFlash - dt);
+    coreFlash = Math.max(0, coreFlash - dt);
     if (toastTime > 0) {
       toastTime -= dt;
       if (toastTime <= 0) $('toast').classList.add('hidden');
     }
     bolts = bolts.filter(bolt => (bolt.life -= dt) > 0);
     rings = rings.filter(ring => (ring.life -= dt) > 0);
-    for (const part of parts) part.distance += part.speed * dt;
+    captions = captions.filter(caption => (caption.life -= dt) > 0);
+    for (const part of parts) {
+      part.x += part.vx * dt;
+      part.y += part.vy * dt;
+    }
     parts = parts.filter(part => (part.life -= dt) > 0);
 
     fire(dt);
     let attacker;
     for (const enemy of enemies) {
+      enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - dt);
       const contact = 20 + enemy.spec.radius;
       if (enemy.distance > contact) {
         enemy.distance = Math.max(contact, enemy.distance - enemy.speed * dt);
       } else {
         enemy.attack += dt;
-        if (enemy.attack >= 1 && (!attacker || enemy.damage > attacker.damage)) attacker = enemy;
+        if (enemy.attack >= ENEMY_ATTACK_INTERVAL && (!attacker || enemy.damage > attacker.damage)) attacker = enemy;
       }
     }
     if (attacker && hitCooldown === 0) {
@@ -445,8 +547,10 @@
     const { angle, distance, spec, type } = enemy;
     const boss = type === 'boss';
     ctx.save();
-    ctx.translate(Math.cos(angle) * distance, Math.sin(angle) * distance);
-    ctx.fillStyle = ctx.shadowColor = spec.color;
+    const drawDistance = distance + 4 * enemy.hitFlash / .09;
+    ctx.translate(Math.cos(angle) * drawDistance, Math.sin(angle) * drawDistance);
+    ctx.shadowColor = spec.color;
+    ctx.fillStyle = enemy.hitFlash > 0 ? '#fff' : spec.color;
     ctx.shadowBlur = boss ? 24 : 12;
     if (type === 'basic') {
       ctx.beginPath();
@@ -501,7 +605,7 @@
     polygon(6, 23, elapsed * 1.2);
     ctx.shadowBlur = 28;
     ctx.shadowColor = '#00eaff';
-    ctx.fillStyle = '#12394d';
+    ctx.fillStyle = muzzleFlash > 0 ? '#d0ffff' : '#12394d';
     ctx.strokeStyle = '#70f5ff';
     ctx.lineWidth = 2;
     ctx.fill();
@@ -516,37 +620,76 @@
     }
     for (const enemy of enemies) drawEnemy(enemy);
     for (const bolt of bolts) {
+      const color = bolt.critical ? '#ffdf8c' : '#7ffaff';
       ctx.globalAlpha = bolt.life / .13;
-      ctx.strokeStyle = bolt.critical ? '#ffdf8c' : '#7ffaff';
-      ctx.lineWidth = bolt.critical ? 3 : 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ctx.shadowColor = color;
+      ctx.shadowBlur = 15;
+      ctx.lineWidth = bolt.critical ? 8 : 5;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
+      ctx.moveTo(Math.cos(bolt.angle) * 17, Math.sin(bolt.angle) * 17);
       ctx.lineTo(Math.cos(bolt.angle) * bolt.distance, Math.sin(bolt.angle) * bolt.distance);
       ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#f4ffff';
+      ctx.lineWidth = bolt.critical ? 3 : 1.8;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(Math.cos(bolt.angle) * 20, Math.sin(bolt.angle) * 20, 3 + muzzleFlash * 26, 0, TAU);
+      ctx.fill();
     }
     for (const part of parts) {
-      ctx.globalAlpha = part.life / .32;
-      ctx.fillStyle = '#ffae72';
-      ctx.fillRect(Math.cos(part.angle) * part.distance, Math.sin(part.angle) * part.distance, 3, 3);
+      ctx.globalAlpha = part.life / part.max;
+      ctx.fillStyle = ctx.shadowColor = part.color;
+      ctx.shadowBlur = 7;
+      ctx.fillRect(part.x, part.y, part.size, part.size);
     }
     for (const ring of rings) {
       const remaining = ring.life / ring.max;
       ctx.globalAlpha = remaining;
-      ctx.strokeStyle = '#80f9ff';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = ctx.shadowColor = ring.color;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = ring.width * (.4 + remaining * .6);
       ctx.beginPath();
-      ctx.arc(0, 0, SHOCK_RADIUS * (1 - remaining), 0, TAU);
+      ctx.arc(ring.x, ring.y, ring.radius * (1 - remaining), 0, TAU);
       ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 15px system-ui';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#070b14';
+    for (const caption of captions) {
+      const textWidth = ctx.measureText(caption.text).width;
+      const edge = (width / scale - textWidth) / 2 - 5;
+      const x = Math.max(-edge, Math.min(edge, caption.x));
+      const y = Math.max(-height / (2 * scale) + 13, caption.y - 32 * (1 - caption.life));
+      ctx.globalAlpha = Math.min(1, caption.life * 2.5);
+      ctx.fillStyle = caption.color;
+      ctx.strokeText(caption.text, x, y);
+      ctx.fillText(caption.text, x, y);
     }
     ctx.restore();
 
-    if (danger || shake > 0) {
+    if (danger || coreFlash > 0) {
       const radius = Math.hypot(width, height) / 2;
       const vignette = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * .28, width / 2, height / 2, radius);
       vignette.addColorStop(0, '#ff164e00');
-      vignette.addColorStop(1, `rgba(255,22,78,${.35 + Math.sin(elapsed * 9) * .15 + shake})`);
+      vignette.addColorStop(1, `rgba(255,22,78,${(danger ? .27 + Math.sin(elapsed * 9) * .11 : 0) + coreFlash})`);
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, width, height);
+    }
+    if (shockFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = shockFlash;
+      ctx.strokeStyle = '#8fffff';
+      ctx.shadowColor = '#45ebff';
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(2, 2, width - 4, height - 4);
+      ctx.restore();
     }
   }
 
